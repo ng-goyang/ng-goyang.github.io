@@ -503,20 +503,12 @@
   .sb-show-card{
     position:relative;grid-area:1/1;opacity:0;pointer-events:none;
     transform:translateX(54px) rotateY(-24deg) scale(.9);
-    transform-style:preserve-3d;
     transition:opacity .7s ease, transform .8s cubic-bezier(.2,.72,.2,1);
     will-change:transform, opacity;
   }
   .sb-show-card.is-active{opacity:1;transform:translateX(0) rotateY(0deg) scale(1);z-index:3;pointer-events:auto}
   .sb-show-card.is-prev{opacity:0;transform:translateX(-54px) rotateY(24deg) scale(.9);z-index:2}
   .sb-show-card.is-next{opacity:0;transform:translateX(54px) rotateY(-24deg) scale(.9);z-index:2}
-  .sb-show-layer{
-    position:absolute;inset:0;border-radius:clamp(20px,2.2vw,28px);
-    background:linear-gradient(160deg,#23262d,#17191e);
-    border:1px solid var(--line);pointer-events:none;
-  }
-  .sb-show-layer.l1{transform:translate(10px,13px) rotate(2deg);opacity:.55;z-index:0}
-  .sb-show-layer.l2{transform:translate(20px,26px) rotate(4deg);opacity:.28;z-index:-1}
   .sb-show-card-in{
     position:relative;z-index:1;
     display:flex;flex-direction:column;gap:10px;
@@ -1658,8 +1650,6 @@ function showcaseHtml(){
     const cls = i === 0 ? ' is-active' : (i === 1 ? ' is-next' : (i === last ? ' is-prev' : ''));
     return `
         <div class="sb-show-card${cls}" data-i="${i}" aria-hidden="${i === 0 ? 'false' : 'true'}">
-          <span class="sb-show-layer l2" aria-hidden="true"></span>
-          <span class="sb-show-layer l1" aria-hidden="true"></span>
           <div class="sb-show-card-in">
             <div class="sb-show-img" role="img" aria-label="${esc(it.name)}" style="background-image:url('${it.sheet}');background-position:${it.bgx}% ${it.bgy}%">
               <span class="sb-show-tag">26FW</span>
