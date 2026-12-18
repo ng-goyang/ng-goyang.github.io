@@ -148,11 +148,18 @@
     white-space:nowrap;
   }
   @media (max-width:560px){
-    header{gap:10px;margin-bottom:20px}
-    .brand-text small{font-size:9px;letter-spacing:.08em}
-    .hdr-right{gap:8px}
+    header{gap:8px;margin-bottom:20px}
+    .brand-text small{display:none}
+    .brand-text h1{font-size:17px}
+    .hdr-right{gap:6px}
     .steps{display:none}
-    .admin-btn{padding:6px 10px}
+    .admin-btn{padding:6px 9px;font-size:11px}
+    .home-btn{padding:0 10px;font-size:11px;min-height:32px;gap:4px}
+    .home-btn::before{font-size:12px}
+    .lang-pill button{height:26px;padding:0 6px;font-size:10px}
+  }
+  @media (max-width:480px){
+    .brand-text{display:none}
   }
   .hdr-right{display:flex;align-items:center;gap:14px;flex:none}
   .steps{display:flex;gap:6px;align-items:center}
@@ -179,6 +186,24 @@
     color:var(--text);
     border-color:var(--quiet);
     background:var(--fill);
+  }
+  .home-btn{
+    appearance:none;border:0;flex:none;
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--key);color:var(--on-key);
+    font-family:inherit;font-size:13px;font-weight:800;
+    border-radius:999px;padding:0 14px;min-height:36px;
+    cursor:pointer;white-space:nowrap;
+    box-shadow:0 4px 14px rgba(255,209,0,.22);
+    transition:transform .12s ease-out, filter .15s;
+  }
+  .home-btn::before{content:"\2302";font-size:15px;line-height:1}
+  .home-btn:hover{filter:brightness(1.05)}
+  .home-btn:active{transform:scale(.96)}
+  .home-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .home-btn.hide{display:none}
+  @media (max-width:560px){
+    .home-btn{font-size:12px;padding:0 11px;min-height:32px}
   }
 
   main{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0}
@@ -410,27 +435,39 @@
   .sb-cta:active{transform:scale(.97);filter:brightness(.94)}
   .sb-cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
-  /* 시안 1: 블랙&옐로 임팩트형 */
+  /* 시안 1: 블랙&옐로 임팩트형 (좌: 카피 / 우: 입체 제품 롤링) */
   .sb1{
     border:clamp(4px,.6vw,7px) solid #FFCC00;border-radius:clamp(26px,4vw,44px);
-    padding:clamp(26px,5vw,64px) clamp(20px,5vw,64px);
-    position:relative;text-align:center;background:#0C0D10;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:clamp(12px,2vw,20px);overflow:hidden;
+    padding:clamp(20px,3vw,42px) clamp(20px,3.6vw,48px);
+    position:relative;background:#0C0D10;
+    display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
+    gap:clamp(18px,3.2vw,44px);align-items:center;overflow:hidden;
+  }
+  .sb1-left{
+    min-width:0;display:flex;flex-direction:column;align-items:flex-start;
+    gap:clamp(10px,1.5vw,16px);text-align:left;
   }
   .sb1-badge{
-    position:absolute;top:clamp(14px,2vw,24px);right:clamp(14px,2vw,24px);
+    align-self:flex-start;
     background:#FFCC00;color:#14150F;font-weight:800;font-size:clamp(12px,1.3vw,15px);
-    padding:7px 14px;border-radius:999px;letter-spacing:.02em;
+    padding:6px 13px;border-radius:999px;letter-spacing:.02em;
   }
   .sb1-kicker{margin:0;font-size:clamp(10px,1.1vw,13px);letter-spacing:.22em;color:#FFCC00;font-weight:700}
   .sb1-title{
     margin:0;font-family:'Black Han Sans', Pretendard, sans-serif;font-weight:400;
-    font-size:clamp(34px,6.4vw,82px);line-height:1.14;letter-spacing:-.01em;color:#fff;
+    font-size:clamp(28px,4.1vw,54px);line-height:1.16;letter-spacing:-.01em;color:#fff;
     text-wrap:balance;
   }
-  .sb1-sub{margin:0;font-size:clamp(14px,1.7vw,19px);line-height:1.55;color:#C7CBD3;max-width:46ch}
-  .sb1-cta{background:#FFCC00;color:#14150F;margin-top:clamp(4px,1vw,12px)}
+  .sb1-sub{margin:0;font-size:clamp(14px,1.55vw,18px);line-height:1.55;color:#C7CBD3;max-width:44ch}
+  .sb1-cta{background:#FFCC00;color:#14150F;margin-top:clamp(2px,.8vw,10px)}
+  .sb1-right{min-width:0;display:flex;justify-content:center}
+  @media (max-width:860px){
+    .sb1{grid-template-columns:1fr}
+    .sb1-left{align-items:center;text-align:center}
+    .sb1-badge{align-self:center}
+    .sb1-sub{text-align:center}
+    .sb1-title{text-align:center}
+  }
 
   /* 시안 2: 베스트 상품 쇼케이스형 (기본) */
   .sb2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
@@ -439,44 +476,120 @@
   .sb2-title{margin:0 0 14px;font-size:clamp(28px,4.4vw,58px);font-weight:800;line-height:1.16;letter-spacing:-.02em;text-wrap:balance}
   .sb2-sub{margin:0 0 26px;font-size:clamp(15px,1.7vw,20px);line-height:1.55;color:var(--quiet);max-width:36ch}
   .sb2-cta{background:#FFCC00;color:#14150F}
-  .sb2-right{min-width:0}
-  .sb2-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.4vw,16px)}
-  .sb-card{
-    background:var(--card);border:1px solid var(--line);border-radius:clamp(16px,2vw,22px);
-    padding:10px 10px 12px;display:flex;flex-direction:column;min-width:0;
-  }
-  .sb-card .thumb{width:100%;height:auto;aspect-ratio:1/1;border-radius:12px;background-size:300% 300%}
-  .sb-card-name{
-    margin:9px 2px 4px;font-size:clamp(12px,1.1vw,15px);font-weight:700;line-height:1.3;
-    color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em;
-  }
-  .sb-card-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 2px}
-  .sb-card-code{font-size:clamp(10px,.9vw,12px);color:var(--quiet);letter-spacing:.04em;font-variant-numeric:tabular-nums}
-  .sb-card-price{font-size:clamp(10px,.95vw,12px);color:#FFCC00;font-weight:700;white-space:nowrap}
+  .sb2-right{min-width:0;display:flex;justify-content:center}
   @media (max-width:760px){
     .sb2{grid-template-columns:1fr;gap:22px}
     .sb2-left{text-align:center}
     .sb2-sub{margin-left:auto;margin-right:auto}
-    .sb2-grid{max-width:520px;margin:0 auto}
   }
 
-  /* 시안 3: 3단계 미리보기형 */
-  .sb3{text-align:center;display:flex;flex-direction:column;align-items:center;gap:clamp(16px,2.4vw,26px)}
-  .sb3-title{margin:0;font-size:clamp(26px,4vw,54px);font-weight:800;letter-spacing:-.02em;line-height:1.2;text-wrap:balance}
-  .sb3-sub{margin:-6px 0 0;font-size:clamp(14px,1.6vw,18px);color:var(--quiet)}
-  .sb3-steps{display:flex;align-items:stretch;justify-content:center;gap:clamp(8px,1.5vw,18px);width:100%;max-width:1000px}
-  .sb3-step{
-    flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:clamp(18px,2vw,26px);
-    padding:clamp(18px,2.6vw,32px) clamp(12px,2vw,22px);
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  /* ---------- 대기 화면 공용: 입체 제품 롤링 쇼케이스 (시안 1·2·3) ---------- */
+  .sb-show{
+    position:relative;width:100%;max-width:400px;min-width:0;margin:0 auto;
+    display:flex;flex-direction:column;gap:12px;
   }
-  .sb3-step .step-no{font-size:clamp(12px,1.3vw,15px);font-weight:800;letter-spacing:.14em;color:#FFCC00}
-  .sb3-step b{font-size:clamp(16px,2vw,26px);font-weight:700;letter-spacing:-.01em;line-height:1.25}
-  .sb3-arrow{flex:none;display:flex;align-items:center;color:#FFCC00;font-size:clamp(18px,2.4vw,30px);font-weight:700}
+  .sb1 .sb-show{max-width:340px}
+  .sb3 .sb-show{max-width:370px}
+  .sb-show-stage{
+    position:relative;display:grid;perspective:1100px;perspective-origin:50% 42%;
+    padding:10px 18px 26px 8px;
+  }
+  .sb-show-glow{
+    position:absolute;left:50%;top:50%;width:86%;height:80%;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(closest-side, rgba(255,204,0,.22), rgba(255,204,0,0) 72%);
+    filter:blur(8px);pointer-events:none;z-index:0;
+  }
+  .sb-show-card{
+    position:relative;grid-area:1/1;opacity:0;pointer-events:none;
+    transform:translateX(54px) rotateY(-24deg) scale(.9);
+    transform-style:preserve-3d;
+    transition:opacity .7s ease, transform .8s cubic-bezier(.2,.72,.2,1);
+    will-change:transform, opacity;
+  }
+  .sb-show-card.is-active{opacity:1;transform:translateX(0) rotateY(0deg) scale(1);z-index:3;pointer-events:auto}
+  .sb-show-card.is-prev{opacity:0;transform:translateX(-54px) rotateY(24deg) scale(.9);z-index:2}
+  .sb-show-card.is-next{opacity:0;transform:translateX(54px) rotateY(-24deg) scale(.9);z-index:2}
+  .sb-show-layer{
+    position:absolute;inset:0;border-radius:clamp(20px,2.2vw,28px);
+    background:linear-gradient(160deg,#23262d,#17191e);
+    border:1px solid var(--line);pointer-events:none;
+  }
+  .sb-show-layer.l1{transform:translate(10px,13px) rotate(2deg);opacity:.55;z-index:0}
+  .sb-show-layer.l2{transform:translate(20px,26px) rotate(4deg);opacity:.28;z-index:-1}
+  .sb-show-card-in{
+    position:relative;z-index:1;
+    display:flex;flex-direction:column;gap:10px;
+    background:linear-gradient(165deg,#262a33 0%,#1B1D22 55%,#15171c 100%);
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:clamp(20px,2.2vw,28px);
+    padding:clamp(11px,1.2vw,16px);
+    box-shadow:0 36px 64px -24px rgba(0,0,0,.9), 0 18px 30px -16px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.16);
+    overflow:hidden;
+  }
+  .sb-show-card.is-active .sb-show-card-in{animation:sbFloat 5.4s ease-in-out infinite}
+  @keyframes sbFloat{
+    0%,100%{transform:rotateX(2.4deg) rotateY(-3deg) translateY(0)}
+    50%{transform:rotateX(1deg) rotateY(3deg) translateY(-9px)}
+  }
+  .sb-show-img{
+    position:relative;width:100%;aspect-ratio:1/1;border-radius:clamp(12px,1.3vw,18px);
+    background-color:#F3F4F6;background-repeat:no-repeat;background-size:300% 300%;
+    box-shadow:inset 0 -22px 28px -22px rgba(0,0,0,.28);
+  }
+  .sb-show-tag{
+    position:absolute;top:10px;left:10px;
+    background:rgba(16,17,20,.82);color:#FFCC00;
+    font-size:clamp(10px,.9vw,12px);font-weight:800;letter-spacing:.08em;
+    padding:5px 10px;border-radius:999px;
+  }
+  .sb-show-meta{display:flex;flex-direction:column;gap:4px;padding:2px 4px 0}
+  .sb-show-cat{font-size:clamp(10px,.92vw,12px);font-weight:700;letter-spacing:.08em;color:var(--quiet)}
+  .sb-show-name{
+    margin:0;font-size:clamp(15px,1.6vw,20px);font-weight:800;letter-spacing:-.01em;line-height:1.28;
+    color:var(--text);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    min-height:2.56em;
+  }
+  .sb-show-foot{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:2px}
+  .sb-show-price{font-size:clamp(17px,1.8vw,22px);font-weight:800;color:#FFCC00;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .sb-show-code{font-size:clamp(10px,.92vw,12px);color:var(--quiet);letter-spacing:.05em;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .sb-show-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 6px}
+  .sb-show-dots{display:flex;align-items:center;gap:5px;flex:1;min-width:0}
+  .sb-show-dot{flex:none;width:6px;height:6px;border-radius:999px;background:rgba(255,255,255,.18);transition:width .35s ease, background .35s ease}
+  .sb-show-dot.on{width:22px;background:#FFCC00}
+  .sb-show-count{font-size:11px;font-weight:700;color:var(--quiet);letter-spacing:.08em;white-space:nowrap;font-variant-numeric:tabular-nums}
+  @media (prefers-reduced-motion:reduce){
+    .sb-show-card{transition-duration:.01s}
+    .sb-show-card.is-active .sb-show-card-in{animation:none}
+    .sb-show-dot{transition:none}
+  }
+
+  /* 시안 3: 3단계 미리보기형 (좌: 단계 안내 / 우: 입체 제품 롤링) */
+  .sb3{
+    display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+    gap:clamp(20px,3.6vw,52px);align-items:center;text-align:left;
+  }
+  .sb3-left{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:clamp(10px,1.5vw,18px)}
+  .sb3-title{margin:0;font-size:clamp(24px,3.3vw,46px);font-weight:800;letter-spacing:-.02em;line-height:1.18;text-wrap:balance}
+  .sb3-sub{margin:0;font-size:clamp(14px,1.6vw,18px);color:var(--quiet)}
+  .sb3-steps{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%;max-width:460px}
+  .sb3-step{
+    min-width:0;background:var(--card);border:1px solid var(--line);border-radius:clamp(14px,1.6vw,20px);
+    padding:clamp(12px,1.5vw,18px) clamp(14px,1.8vw,22px);
+    display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;
+  }
+  .sb3-step .step-no{flex:none;font-size:clamp(11px,1.15vw,14px);font-weight:800;letter-spacing:.14em;color:#FFCC00}
+  .sb3-step b{font-size:clamp(15px,1.7vw,21px);font-weight:700;letter-spacing:-.01em;line-height:1.25}
+  .sb3-arrow{flex:none;display:flex;align-items:center;justify-content:center;color:#FFCC00;font-size:18px;font-weight:700;transform:rotate(90deg);line-height:1}
   .sb3-cta{background:#FFCC00;color:#14150F}
-  @media (max-width:720px){
-    .sb3-steps{flex-direction:column;align-items:stretch;max-width:420px}
-    .sb3-arrow{transform:rotate(90deg);justify-content:center;line-height:1;padding:0}
+  .sb3-right{min-width:0;display:flex;justify-content:center}
+  @media (max-width:760px){
+    .sb3{grid-template-columns:1fr;gap:22px}
+    .sb3-left{align-items:center;text-align:center}
+    .sb3-steps{max-width:420px}
+    .sb3-step{text-align:left}
+    .sb3-right{justify-content:center}
   }
 
   /* 결과 화면 버튼 */
@@ -528,6 +641,18 @@
     font-size:12px;font-weight:700;text-align:left;white-space:nowrap;
     padding:11px 10px;border-bottom:1px solid var(--line);
   }
+  .xl-sort{
+    appearance:none;border:0;background:transparent;color:inherit;
+    font-family:inherit;font-size:inherit;font-weight:inherit;
+    display:inline-flex;align-items:center;gap:5px;
+    padding:0;min-height:32px;cursor:pointer;white-space:nowrap;
+    transition:color .15s;
+  }
+  .xl-sort:hover{color:var(--text)}
+  .xl-sort:focus-visible{outline:2px solid var(--key);outline-offset:2px;border-radius:6px}
+  .xl-sort.on{color:var(--key)}
+  .xl-sort-ico{font-size:10px;line-height:1;color:var(--faint);opacity:.75}
+  .xl-sort-ico.on{color:var(--key);opacity:1}
   .xl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
   .xl tr:last-child td{border-bottom:0}
   .xl tr.edited td{background:rgba(255,209,0,.045)}
@@ -608,7 +733,7 @@
   .lang-card.on{border-color:var(--key)}
   .sb-lang-hint{display:block;margin-top:14px;font-size:12px;color:var(--faint);letter-spacing:.02em}
   @media (max-width:560px){
-    .lang-pill button{height:26px;padding:0 7px;font-size:11px}
+    .lang-pill button{height:26px;padding:0 6px;font-size:10px}
   }
 </style>
 </head>
@@ -656,6 +781,7 @@
         <button type="button" data-lang="zh">中文</button>
       </div>
       <div class="steps" id="steps"></div>
+      <button class="home-btn hide" id="homeBtn" type="button">처음으로</button>
       <button class="admin-btn" id="adminBtn" type="button">관리자</button>
     </div>
   </header>
@@ -663,7 +789,7 @@
 </div>
 
 <script>
-const STATE = {gender:null, age:null, use:null, cat:null, weight:null, step:-1, admin:false, admCat:'all', admView:'table', admQuery:'', standbyMode:'2', collab:false, collabGen:'all', lang:'ko'};
+const STATE = {gender:null, age:null, use:null, cat:null, weight:null, step:-1, admin:false, admCat:'all', admView:'table', admQuery:'', admSort:null, admDir:'asc', standbyMode:'2', collab:false, collabGen:'all', lang:'ko'};
 
 /* ---------- 안전한 저장소 접근 (보기 전용 링크에서도 오류 없이) ---------- */
 function safeGet(key){ try { return localStorage.getItem(key); } catch (e) { return null; } }
@@ -1258,6 +1384,7 @@ function pick(g, age, use, cat, weight){
 const main = document.getElementById('main');
 const stepsEl = document.getElementById('steps');
 const adminBtn = document.getElementById('adminBtn');
+const homeBtn = document.getElementById('homeBtn');
 const brandTitle = document.getElementById('brandTitle');
 const langPill = document.getElementById('langPill');
 
@@ -1269,6 +1396,7 @@ adminBtn.addEventListener('click', ()=>{
     openLock('admin');
   }
 });
+if (homeBtn) homeBtn.addEventListener('click', goStandby);
 if (langPill) langPill.addEventListener('click', (e)=>{
   const b = e.target && e.target.closest ? e.target.closest('button[data-lang]') : null;
   if (!b || STATE.admin) return;
@@ -1332,6 +1460,10 @@ function paintHeader(){
   const uiLang = STATE.admin ? 'ko' : STATE.lang;
   adminBtn.classList.toggle('active', STATE.admin);
   adminBtn.textContent = STATE.admin ? '고객 화면' : tr(I18N.admin);
+  if (homeBtn) {
+    homeBtn.classList.toggle('hide', STATE.admin || STATE.step === -1);
+    homeBtn.textContent = I18N.home[uiLang] || I18N.home.ko;
+  }
   const title = I18N.brand[uiLang] || I18N.brand.ko;
   if (brandTitle) brandTitle.textContent = title;
   try { document.title = title; } catch (e) {}
@@ -1350,6 +1482,7 @@ function paintHeader(){
 
 function render(){
   if (!unlocked) return;
+  stopShowcase();
   paintHeader();
 
   if (STATE.admin) {
@@ -1408,7 +1541,104 @@ function renderLangSelect(){
 }
 
 /* ---------- 매장 태블릿 대기 화면 ---------- */
-const SHOWCASE_CODES = ['N264UDW160','N264UDW150','N264UFJ150','N264UWT030'];
+const SHOWCASE_CODES = [
+  'N264UDW160', // 카이만 프로 롱기장 구스다운 점퍼
+  'N264UDW150', // 퓨어이펙트 후드 덕다운 점퍼
+  'N264UDW151', // 퓨어이펙트 스탠드넥 덕다운 점퍼
+  'N264UDW121', // 레이만 스탠드넥 덕다운 점퍼
+  'N264UDW022', // 헤론 스탠드넥 경량 구스다운 점퍼
+  'N264UFJ151', // 코스토니 스탠드넥 플리스 자켓
+  'N264UWT030', // 네오 허들링 방한화
+  'N264UDW641', // 국유청 × NG 헤론 단청 구스다운 점퍼
+  'N264UHD632', // 국유청 × NG 단청 그래픽 후드
+  'N264MDW260'  // 안타레스 3L 모듈 구스다운 점퍼
+];
+const SHOWCASE_INTERVAL_MS = 3200;
+let showTimer = null;
+let showIndex = 0;
+
+function twoDigits(n){ return n < 10 ? '0' + n : '' + n; }
+function showcaseItems(){
+  return SHOWCASE_CODES.map(code => getItemData(code)).filter(Boolean);
+}
+function showcaseHtml(){
+  const items = showcaseItems();
+  if (!items.length) return '';
+  const last = items.length - 1;
+  const cards = items.map((it, i) => {
+    const cls = i === 0 ? ' is-active' : (i === 1 ? ' is-next' : (i === last ? ' is-prev' : ''));
+    return `
+        <div class="sb-show-card${cls}" data-i="${i}" aria-hidden="${i === 0 ? 'false' : 'true'}">
+          <span class="sb-show-layer l2" aria-hidden="true"></span>
+          <span class="sb-show-layer l1" aria-hidden="true"></span>
+          <div class="sb-show-card-in">
+            <div class="sb-show-img" role="img" aria-label="${esc(it.name)}" style="background-image:url('${it.sheet}');background-position:${it.bgx}% ${it.bgy}%">
+              <span class="sb-show-tag">26FW</span>
+            </div>
+            <div class="sb-show-meta">
+              <span class="sb-show-cat">${esc(it.catLabel)}</span>
+              <p class="sb-show-name">${esc(it.name)}</p>
+              <div class="sb-show-foot">
+                <span class="sb-show-code">${esc(it.code)}</span>
+                <span class="sb-show-price">${esc(it.price)}</span>
+              </div>
+            </div>
+          </div>
+        </div>`;
+  }).join('');
+  const dots = items.map((_, i) => `<span class="sb-show-dot${i === 0 ? ' on' : ''}"></span>`).join('');
+  return `
+    <div class="sb-show" data-sb-show aria-label="26FW 대표 상품 쇼케이스">
+      <div class="sb-show-stage">
+        <div class="sb-show-glow" aria-hidden="true"></div>${cards}
+      </div>
+      <div class="sb-show-bar">
+        <div class="sb-show-dots" aria-hidden="true">${dots}</div>
+        <span class="sb-show-count" aria-live="off">01 / ${twoDigits(items.length)}</span>
+      </div>
+    </div>`;
+}
+function stopShowcase(){
+  if (showTimer) { clearTimeout(showTimer); showTimer = null; }
+  showIndex = 0;
+}
+function paintShowcase(idx){
+  const cards = main.querySelectorAll('.sb-show-card');
+  const n = cards.length;
+  if (!n) return;
+  const active = ((idx % n) + n) % n;
+  const prev = (active - 1 + n) % n;
+  const next = (active + 1) % n;
+  cards.forEach((el, i) => {
+    el.classList.toggle('is-active', i === active);
+    el.classList.toggle('is-prev', i === prev && i !== active);
+    el.classList.toggle('is-next', i === next && i !== active && i !== prev);
+    if (typeof el.setAttribute === 'function') el.setAttribute('aria-hidden', i === active ? 'false' : 'true');
+  });
+  const count = main.querySelector('.sb-show-count');
+  if (count) count.textContent = twoDigits(active + 1) + ' / ' + twoDigits(n);
+  main.querySelectorAll('.sb-show-dot').forEach((d, i) => d.classList.toggle('on', i === active));
+}
+function scheduleShowcase(){
+  if (showTimer) { clearTimeout(showTimer); showTimer = null; }
+  showTimer = setTimeout(stepShowcase, SHOWCASE_INTERVAL_MS);
+}
+function stepShowcase(){
+  showTimer = null;
+  if (STATE.admin || STATE.step !== -1) return;
+  const cards = main.querySelectorAll('.sb-show-card');
+  if (!cards.length) return;
+  showIndex = (showIndex + 1) % cards.length;
+  paintShowcase(showIndex);
+  scheduleShowcase();
+}
+function startShowcase(){
+  stopShowcase();
+  if (STATE.admin || STATE.step !== -1) return;
+  if (!main.querySelectorAll('.sb-show-card').length) return;
+  paintShowcase(0);
+  scheduleShowcase();
+}
 
 function renderStandby(){
   const mode = STANDBY_MODES.includes(STATE.standbyMode) ? STATE.standbyMode : '2';
@@ -1417,41 +1647,34 @@ function renderStandby(){
   if (mode === '1') {
     html = `
       <section class="sb sb1" aria-label="NG 스타일 큐레이션 시작">
-        <span class="sb1-badge">26FW ${total}종</span>
-        <h2 class="sb1-title">내게 딱 맞는 겨울 룩, 10초 만에 찾기</h2>
-        <p class="sb1-sub">성별과 연령대, 원하는 옷 종류만 골라 주세요. 지금 매장에 있는 인기 26FW 아이템으로 딱 맞는 겨울 코디를 추천해 드려요.</p>
-        <button type="button" class="sb-cta sb1-cta" data-sb-start>터치해서 시작하기 →</button>
-        <span class="sb-lang-hint">한국어 · English · 中文</span>
+        <div class="sb1-left">
+          <span class="sb1-badge">26FW ${total}종</span>
+          <h2 class="sb1-title">내게 딱 맞는 겨울 룩, 10초 만에 찾기</h2>
+          <p class="sb1-sub">성별과 연령대, 원하는 옷 종류만 골라 주세요. 지금 매장에 있는 인기 26FW 아이템으로 딱 맞는 겨울 코디를 추천해 드려요.</p>
+          <button type="button" class="sb-cta sb1-cta" data-sb-start>터치해서 시작하기 →</button>
+          <span class="sb-lang-hint">한국어 · English · 中文</span>
+        </div>
+        <div class="sb1-right">${showcaseHtml()}</div>
       </section>`;
   } else if (mode === '3') {
     html = `
       <section class="sb sb3" aria-label="NG 스타일 큐레이션 시작">
-        <h2 class="sb3-title">부담 없이 눌러보는 나만의 겨울 코디</h2>
-        <p class="sb3-sub">복잡한 입력 없이 세 단계면 충분해요.</p>
-        <div class="sb3-steps">
-          <div class="sb3-step"><span class="step-no">STEP 01</span><b>성별·연령대</b></div>
-          <span class="sb3-arrow" aria-hidden="true">→</span>
-          <div class="sb3-step"><span class="step-no">STEP 02</span><b>원하는 옷 종류</b></div>
-          <span class="sb3-arrow" aria-hidden="true">→</span>
-          <div class="sb3-step"><span class="step-no">STEP 03</span><b>입을 상황 선택</b></div>
+        <div class="sb3-left">
+          <h2 class="sb3-title">부담 없이 눌러보는 나만의 겨울 코디</h2>
+          <p class="sb3-sub">복잡한 입력 없이 세 단계면 충분해요.</p>
+          <div class="sb3-steps">
+            <div class="sb3-step"><span class="step-no">STEP 01</span><b>성별·연령대</b></div>
+            <span class="sb3-arrow" aria-hidden="true">→</span>
+            <div class="sb3-step"><span class="step-no">STEP 02</span><b>원하는 옷 종류</b></div>
+            <span class="sb3-arrow" aria-hidden="true">→</span>
+            <div class="sb3-step"><span class="step-no">STEP 03</span><b>입을 상황 선택</b></div>
+          </div>
+          <button type="button" class="sb-cta sb3-cta" data-sb-start>지금 바로 골라보기 →</button>
+          <span class="sb-lang-hint">한국어 · English · 中文</span>
         </div>
-        <button type="button" class="sb-cta sb3-cta" data-sb-start>지금 바로 골라보기 →</button>
-        <span class="sb-lang-hint">한국어 · English · 中文</span>
+        <div class="sb3-right">${showcaseHtml()}</div>
       </section>`;
   } else {
-    const cards = SHOWCASE_CODES.map(code => {
-      const it = getItemData(code);
-      if (!it) return '';
-      return `
-        <div class="sb-card">
-          <div class="thumb" role="img" aria-label="${esc(it.name)}" style="background-image:url('${it.sheet}');background-size:300% 300%;background-position:${it.bgx}% ${it.bgy}%"></div>
-          <p class="sb-card-name">${esc(it.name)}</p>
-          <div class="sb-card-foot">
-            <span class="sb-card-code">${esc(it.code)}</span>
-            <span class="sb-card-price">${esc(it.price)}</span>
-          </div>
-        </div>`;
-    }).join('');
     html = `
       <section class="sb sb2" aria-label="NG 스타일 큐레이션 시작">
         <div class="sb2-left">
@@ -1461,13 +1684,12 @@ function renderStandby(){
           <button type="button" class="sb-cta sb2-cta" data-sb-start>스타일 찾기 시작 →</button>
           <span class="sb-lang-hint">한국어 · English · 中文</span>
         </div>
-        <div class="sb2-right">
-          <div class="sb2-grid">${cards}</div>
-        </div>
+        <div class="sb2-right">${showcaseHtml()}</div>
       </section>`;
   }
   main.innerHTML = html;
   main.querySelectorAll('[data-sb-start]').forEach(b => b.addEventListener('click', startFromStandby));
+  startShowcase();
 }
 
 function renderStep(title, hint, opts, key, dotIdx, totalSteps){
@@ -1663,13 +1885,55 @@ function allItems(){
   return Object.keys(DB).map(code => getItemData(code));
 }
 
+const ADM_SORT_KEYS = ['cat', 'code', 'name', 'price'];
+function cmpText(a, b){
+  a = String(a == null ? '' : a);
+  b = String(b == null ? '' : b);
+  return a < b ? -1 : (a > b ? 1 : 0);
+}
+function sortValue(it, key){
+  if (key === 'code') return it.code;
+  if (key === 'name') return it.name;
+  if (key === 'cat') return it.catLabel || it.cat;
+  if (key === 'price') return Number(String(it.price == null ? '' : it.price).replace(/[^\d]/g, '')) || 0;
+  return '';
+}
+function sortedAdminItems(items){
+  const key = STATE.admSort;
+  if (!ADM_SORT_KEYS.includes(key)) return items;
+  const sign = STATE.admDir === 'desc' ? -1 : 1;
+  return items
+    .map((it, i) => ({it, i}))
+    .sort((a, b) => {
+      const va = sortValue(a.it, key);
+      const vb = sortValue(b.it, key);
+      let c = key === 'price' ? (va - vb) : cmpText(va, vb);
+      if (c === 0) return a.i - b.i;
+      return c * sign;
+    })
+    .map(x => x.it);
+}
+function toggleAdminSort(key){
+  if (!ADM_SORT_KEYS.includes(key)) return;
+  if (STATE.admSort !== key) { STATE.admSort = key; STATE.admDir = 'asc'; }
+  else if (STATE.admDir !== 'desc') { STATE.admDir = 'desc'; }
+  else { STATE.admSort = null; STATE.admDir = 'asc'; }
+  render();
+}
+function sortThHtml(key, label){
+  const on = STATE.admSort === key;
+  const mark = on ? (STATE.admDir === 'desc' ? '▼' : '▲') : '↕';
+  const aria = on ? (STATE.admDir === 'desc' ? 'descending' : 'ascending') : 'none';
+  return `<th aria-sort="${aria}"><button type="button" class="xl-sort${on ? ' on' : ''}" data-sort="${key}" title="${esc(label)} 정렬">${esc(label)}<span class="xl-sort-ico${on ? ' on' : ''}" aria-hidden="true">${mark}</span></button></th>`;
+}
 function filteredAdminItems(){
   const q = (STATE.admQuery || '').trim().toLowerCase();
-  return allItems().filter(it => {
+  const list = allItems().filter(it => {
     if (STATE.admCat !== 'all' && it.cat !== STATE.admCat) return false;
     if (!q) return true;
     return it.code.toLowerCase().includes(q) || String(it.name).toLowerCase().includes(q);
   });
+  return sortedAdminItems(list);
 }
 
 function cardHtml(it){
@@ -1815,10 +2079,10 @@ function renderAdmin(){
           <thead>
             <tr>
               <th>사진</th>
-              <th>분류</th>
-              <th>품번</th>
-              <th>품명</th>
-              <th>판매가</th>
+              ${sortThHtml('cat', '분류')}
+              ${sortThHtml('code', '품번')}
+              ${sortThHtml('name', '품명')}
+              ${sortThHtml('price', '판매가')}
               <th>정가/서브문구</th>
               <th>추천 멘트 / 구매 메리트</th>
               <th>되돌리기</th>
@@ -1833,6 +2097,9 @@ function renderAdmin(){
 
   main.querySelectorAll('#sbBtns .sb-opt').forEach(b => {
     b.addEventListener('click', () => setStandbyMode(b.dataset.sb));
+  });
+  main.querySelectorAll('.xl-sort').forEach(b => {
+    b.addEventListener('click', () => toggleAdminSort(b.dataset.sort));
   });
   main.querySelectorAll('.adm-viewtoggle .tab').forEach(b => {
     b.addEventListener('click', () => {
