@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NG 스타일 큐레이션</title>
+<style>
+  :root{
+    --ground:#101114;
+    --card:#1B1D22;
+    --fill:rgb(255 255 255 / .07);
+    --line:rgb(255 255 255 / .10);
+    --text:#F5F6F8;
+    --quiet:#B0B5BF;
+    --faint:#7E8490;
+    --key:#FFD100;
+    --on-key:#14150F;
+    --radius:22px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:var(--ground);
+    color:var(--text);
+    font-family:Pretendard, system-ui, -apple-system, sans-serif;
+    word-break:keep-all;
+    overflow-wrap:break-word;
+    -webkit-tap-highlight-color:transparent;
+    -webkit-text-size-adjust:100%;
+  }
+  body.locked{overflow:hidden}
+  body.locked .wrap{display:none}
+
+  /* ---------- 잠금 화면 ---------- */
+  .lock{
+    position:fixed; inset:0; z-index:100;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--ground);
+    padding:24px 20px calc(24px + env(safe-area-inset-bottom));
+  }
+  body:not(.locked) .lock{display:none}
+  .lock-inner{
+    width:min(100%, 380px);
+    display:flex; flex-direction:column; align-items:center;
+    text-align:center;
+  }
+  .lock-brand{
+    display:flex; align-items:center; gap:10px;
+    font-size:11px; letter-spacing:.16em; color:var(--quiet); font-weight:600;
+    margin-bottom:14px;
+  }
+  .lock-brand i{width:16px;height:20px;border:2.5px solid var(--key);display:block;flex:none}
+  .lock-title{
+    margin:0 0 10px; font-size:clamp(28px,4vw,36px); font-weight:800; letter-spacing:-.02em;
+  }
+  .lock-sub{
+    margin:0 0 26px; font-size:15px; line-height:1.5; color:var(--quiet);
+  }
+  .pin-slots{display:flex; gap:14px; margin-bottom:12px}
+  .pin-slots span{
+    width:18px; height:18px; border-radius:50%;
+    border:2px solid var(--faint); background:transparent;
+    transition:background .12s, border-color .12s, transform .12s;
+  }
+  .pin-slots span.on{background:var(--key); border-color:var(--key); transform:scale(1.08)}
+  .pin-msg{
+    min-height:22px; margin:0 0 14px; font-size:14px; font-weight:600; color:#FF8A8A;
+  }
+  .keypad{
+    display:grid; grid-template-columns:repeat(3, minmax(0,1fr));
+    gap:12px; width:100%; max-width:300px;
+  }
+  .keypad button{
+    appearance:none; border:1px solid var(--line);
+    background:var(--card); color:var(--text);
+    font-family:inherit; font-size:24px; font-weight:700;
+    height:68px; border-radius:18px; cursor:pointer;
+    transition:transform .1s ease-out, background .15s;
+  }
+  .keypad button:active{transform:scale(.95); background:#24272E}
+  .keypad button:focus-visible{outline:2px solid var(--key); outline-offset:2px}
+  .keypad button.key-fn{font-size:15px; color:var(--quiet); background:transparent}
+  .lock-cancel{
+    display:none; margin-top:16px; appearance:none; border:1px solid var(--line);
+    background:transparent; color:var(--quiet); font-family:inherit;
+    font-size:14px; font-weight:600; padding:10px 20px; border-radius:999px; cursor:pointer;
+  }
+  .lock-cancel.show{display:inline-flex; align-items:center; justify-content:center}
+  .lock-cancel:active{transform:scale(.97); background:var(--card)}
+  .shake{animation:shake .35s ease}
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-8px)} 40%{transform:translateX(8px)}
+    60%{transform:translateX(-5px)} 80%{transform:translateX(5px)}
+  }
+
+  .wrap{
+    min-height:100%;
+    display:flex;
+    flex-direction:column;
+    padding:24px 20px calc(24px + env(safe-area-inset-bottom));
+    padding-bottom:max(24px, calc(24px + env(safe-area-inset-bottom)));
+    max-width:1400px;
+    margin:0 auto;
+  }
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:28px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    min-width:0;
+  }
+  .brand i{
+    width:16px;height:20px;border:2.5px solid var(--key);
+    display:block;flex:none;
+  }
+  .brand-text{min-width:0}
+  .brand-text small{
+    display:block;
+    font-size:11px;
+    letter-spacing:.16em;
+    color:var(--quiet);
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .brand-text h1{
+    margin:3px 0 0;
+    font-size:clamp(19px,2.2vw,24px);
+    font-weight:800;
+    letter-spacing:-.02em;
+    line-height:1.15;
+    color:var(--text);
+    white-space:nowrap;
+  }
+  @media (max-width:560px){
+    header{gap:10px;margin-bottom:20px}
+    .brand-text small{font-size:9px;letter-spacing:.08em}
+    .hdr-right{gap:8px}
+    .steps{display:none}
+    .admin-btn{padding:6px 10px}
+  }
+  .hdr-right{display:flex;align-items:center;gap:14px;flex:none}
+  .steps{display:flex;gap:6px;align-items:center}
+  .steps span{
+    width:24px;height:4px;border-radius:2px;background:var(--fill);
+    transition:background .18s ease-out;
+  }
+  .steps span.on{background:var(--key)}
+  .admin-btn{
+    appearance:none;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--faint);
+    font-family:inherit;
+    font-size:12px;
+    font-weight:600;
+    border-radius:999px;
+    padding:6px 12px;
+    min-height:32px;
+    cursor:pointer;
+    transition:color .15s, border-color .15s, background .15s;
+  }
+  .admin-btn:hover,.admin-btn.active{
+    color:var(--text);
+    border-color:var(--quiet);
+    background:var(--fill);
+  }
+
+  main{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0}
+  main.top{justify-content:flex-start}
+
+  .q{
+    font-size:clamp(24px,3.2vw,34px);
+    line-height:1.25;
+    letter-spacing:-.02em;
+    font-weight:700;
+    margin:0 0 6px;
+    text-wrap:balance;
+  }
+  .hint{
+    font-size:15px;color:var(--quiet);margin:0 0 26px;
+  }
+  .opts{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+  }
+  .opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .opts.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+  @media (max-width:760px){
+    .opts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:520px){
+    .opts,.opts.three,.opts.four{grid-template-columns:1fr}
+  }
+  .opt{
+    appearance:none;
+    border:1px solid transparent;
+    background:var(--card);
+    color:var(--text);
+    border-radius:var(--radius);
+    min-height:90px;
+    padding:18px 22px;
+    font-family:inherit;
+    font-size:clamp(18px,2vw,21px);
+    font-weight:600;
+    text-align:left;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:6px;
+    transition:transform .12s ease-out, background .16s ease-out;
+  }
+  .opt.any{
+    background:transparent;
+    border-color:var(--line);
+    color:var(--quiet);
+  }
+  .opt.span-full{grid-column:1 / -1;min-height:68px}
+  .opt small{
+    display:block;font-size:13px;font-weight:400;color:var(--quiet);
+  }
+  .opt.any small{color:var(--faint)}
+  .opt:active{transform:scale(.97)}
+  .opt:focus-visible{outline:2px solid var(--key);outline-offset:3px}
+  @media (hover:hover){
+    .opt:hover{background:#22252B}
+    .opt.any:hover{background:var(--fill);color:var(--text)}
+  }
+
+  .back{
+    appearance:none;border:0;background:transparent;color:var(--quiet);
+    font-family:inherit;font-size:15px;font-weight:500;
+    padding:14px 4px;margin-top:18px;align-self:flex-start;cursor:pointer;
+    min-height:44px;
+  }
+  .back:active{transform:scale(.97)}
+
+  /* result */
+  .picked{
+    display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none;
+  }
+  .picked li{
+    background:var(--fill);color:var(--quiet);
+    border-radius:999px;padding:8px 14px;font-size:13px;font-weight:500;
+  }
+  .copy{
+    font-size:clamp(17px,2vw,21px);
+    line-height:1.45;
+    color:var(--text);
+    margin:0 0 22px;
+    font-weight:500;
+    letter-spacing:-.01em;
+  }
+  .items{display:flex;flex-direction:column;gap:12px}
+  .item{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:16px 20px;
+    display:flex;
+    align-items:center;
+    gap:18px;
+  }
+  .item.sub-item{
+    background:transparent;
+    border:1px solid var(--line);
+  }
+  .thumb{
+    flex:none;
+    width:84px;
+    height:84px;
+    border-radius:14px;
+    background-color:#F3F4F6;
+    background-repeat:no-repeat;
+    overflow:hidden;
+  }
+  .meta{flex:1;min-width:0}
+  .role{
+    font-size:12px;
+    font-weight:600;
+    color:var(--key);
+    letter-spacing:.04em;
+    margin-bottom:4px;
+  }
+  .item.sub-item .role{color:var(--quiet)}
+  .nm{
+    font-size:clamp(16px,1.8vw,20px);
+    font-weight:700;
+    letter-spacing:-.01em;
+    margin:0 0 4px;
+    line-height:1.3;
+  }
+  .cd{
+    font-size:13px;
+    color:var(--quiet);
+    letter-spacing:.05em;
+    font-variant-numeric:tabular-nums;
+  }
+  .merit{
+    font-size:13px;
+    color:var(--key);
+    margin:6px 0 0;
+    line-height:1.35;
+    font-weight:500;
+  }
+  .item.sub-item .merit{color:var(--quiet)}
+  .pr{
+    flex:none;text-align:right;
+  }
+  .pr b{
+    display:block;font-size:clamp(17px,1.8vw,20px);font-weight:700;
+    font-variant-numeric:tabular-nums;
+  }
+  .pr small{display:block;font-size:12px;color:var(--quiet);margin-top:3px}
+  @media (max-width:560px){
+    .thumb{width:68px;height:68px;border-radius:12px}
+    .item{flex-wrap:wrap;gap:12px;padding:14px 16px}
+    .pr{text-align:left;width:100%;padding-left:80px}
+  }
+
+  .foot{
+    margin-top:22px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .again{
+    appearance:none;border:0;
+    background:var(--key);color:var(--on-key);
+    font-family:inherit;font-size:17px;font-weight:700;
+    border-radius:999px;min-height:56px;padding:0 30px;cursor:pointer;
+    transition:transform .12s ease-out;
+  }
+  .again:active{transform:scale(.97)}
+  .note{font-size:13px;color:var(--faint);margin:0}
+
+  /* admin */
+  .adm-head{
+    display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    margin-bottom:18px;
+  }
+  .tabs{
+    display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;
+  }
+  .tab{
+    appearance:none;border:1px solid var(--line);background:transparent;color:var(--quiet);
+    font-family:inherit;font-size:14px;font-weight:600;border-radius:999px;
+    padding:9px 16px;min-height:40px;cursor:pointer;
+  }
+  .tab.on{background:var(--key);color:var(--on-key);border-color:var(--key)}
+  .adm-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+  }
+  @media (max-width:860px){
+    .adm-grid{grid-template-columns:1fr}
+  }
+  .adm-card{
+    background:var(--card);
+    border-radius:18px;
+    padding:14px 16px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .adm-card .thumb{width:68px;height:68px;border-radius:12px}
+  .adm-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:5px}
+  .adm-tag{
+    font-size:11px;font-weight:600;
+    padding:3px 8px;border-radius:6px;
+    background:var(--fill);color:var(--quiet);
+  }
+  .adm-tag.cat{color:var(--key)}
+  .adm-card .nm{font-size:15px;margin:0 0 3px}
+  .adm-card .cd{font-size:12px}
+  .adm-card .pr b{font-size:15px}
+  .adm-card .pr small{font-size:11px}
+  .adm-tag.edit{color:#14150F;background:#FFCC00}
+  .adm-card .merit{font-size:12px;margin-top:4px;line-height:1.4}
+
+  /* ---------- 매장 대기 화면 (시안 1 / 2 / 3) ---------- */
+  main.sb-main{justify-content:center;align-items:stretch;min-width:0}
+  .sb{width:100%;min-width:0;margin:auto 0}
+  .sb-cta{
+    appearance:none;border:0;cursor:pointer;font-family:inherit;
+    font-weight:800;border-radius:999px;min-height:60px;
+    padding:0 34px;font-size:clamp(17px,2vw,22px);letter-spacing:-.01em;
+    transition:transform .12s ease-out, filter .15s;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .sb-cta:active{transform:scale(.97);filter:brightness(.94)}
+  .sb-cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+  /* 시안 1: 블랙&옐로 임팩트형 */
+  .sb1{
+    border:clamp(4px,.6vw,7px) solid #FFCC00;border-radius:clamp(26px,4vw,44px);
+    padding:clamp(26px,5vw,64px) clamp(20px,5vw,64px);
+    position:relative;text-align:center;background:#0C0D10;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:clamp(12px,2vw,20px);overflow:hidden;
+  }
+  .sb1-badge{
+    position:absolute;top:clamp(14px,2vw,24px);right:clamp(14px,2vw,24px);
+    background:#FFCC00;color:#14150F;font-weight:800;font-size:clamp(12px,1.3vw,15px);
+    padding:7px 14px;border-radius:999px;letter-spacing:.02em;
+  }
+  .sb1-kicker{margin:0;font-size:clamp(10px,1.1vw,13px);letter-spacing:.22em;color:#FFCC00;font-weight:700}
+  .sb1-title{
+    margin:0;font-family:'Black Han Sans', Pretendard, sans-serif;font-weight:400;
+    font-size:clamp(34px,6.4vw,82px);line-height:1.14;letter-spacing:-.01em;color:#fff;
+    text-wrap:balance;
+  }
+  .sb1-sub{margin:0;font-size:clamp(14px,1.7vw,19px);line-height:1.55;color:#C7CBD3;max-width:46ch}
+  .sb1-cta{background:#FFCC00;color:#14150F;margin-top:clamp(4px,1vw,12px)}
+
+  /* 시안 2: 베스트 상품 쇼케이스형 (기본) */
+  .sb2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+  .sb2-left{min-width:0;text-align:left}
+  .sb2-kicker{margin:0 0 12px;font-size:clamp(12px,1.4vw,16px);font-weight:800;letter-spacing:.18em;color:#FFCC00}
+  .sb2-title{margin:0 0 14px;font-size:clamp(28px,4.4vw,58px);font-weight:800;line-height:1.16;letter-spacing:-.02em;text-wrap:balance}
+  .sb2-sub{margin:0 0 26px;font-size:clamp(15px,1.7vw,20px);line-height:1.55;color:var(--quiet);max-width:36ch}
+  .sb2-cta{background:#FFCC00;color:#14150F}
+  .sb2-right{min-width:0}
+  .sb2-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.4vw,16px)}
+  .sb-card{
+    background:var(--card);border:1px solid var(--line);border-radius:clamp(16px,2vw,22px);
+    padding:10px 10px 12px;display:flex;flex-direction:column;min-width:0;
+  }
+  .sb-card .thumb{width:100%;height:auto;aspect-ratio:1/1;border-radius:12px;background-size:300% 300%}
+  .sb-card-name{
+    margin:9px 2px 4px;font-size:clamp(12px,1.1vw,15px);font-weight:700;line-height:1.3;
+    color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em;
+  }
+  .sb-card-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 2px}
+  .sb-card-code{font-size:clamp(10px,.9vw,12px);color:var(--quiet);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+  .sb-card-price{font-size:clamp(10px,.95vw,12px);color:#FFCC00;font-weight:700;white-space:nowrap}
+  @media (max-width:760px){
+    .sb2{grid-template-columns:1fr;gap:22px}
+    .sb2-left{text-align:center}
+    .sb2-sub{margin-left:auto;margin-right:auto}
+    .sb2-grid{max-width:520px;margin:0 auto}
+  }
+
+  /* 시안 3: 3단계 미리보기형 */
+  .sb3{text-align:center;display:flex;flex-direction:column;align-items:center;gap:clamp(16px,2.4vw,26px)}
+  .sb3-title{margin:0;font-size:clamp(26px,4vw,54px);font-weight:800;letter-spacing:-.02em;line-height:1.2;text-wrap:balance}
+  .sb3-sub{margin:-6px 0 0;font-size:clamp(14px,1.6vw,18px);color:var(--quiet)}
+  .sb3-steps{display:flex;align-items:stretch;justify-content:center;gap:clamp(8px,1.5vw,18px);width:100%;max-width:1000px}
+  .sb3-step{
+    flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:clamp(18px,2vw,26px);
+    padding:clamp(18px,2.6vw,32px) clamp(12px,2vw,22px);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  }
+  .sb3-step .step-no{font-size:clamp(12px,1.3vw,15px);font-weight:800;letter-spacing:.14em;color:#FFCC00}
+  .sb3-step b{font-size:clamp(16px,2vw,26px);font-weight:700;letter-spacing:-.01em;line-height:1.25}
+  .sb3-arrow{flex:none;display:flex;align-items:center;color:#FFCC00;font-size:clamp(18px,2.4vw,30px);font-weight:700}
+  .sb3-cta{background:#FFCC00;color:#14150F}
+  @media (max-width:720px){
+    .sb3-steps{flex-direction:column;align-items:stretch;max-width:420px}
+    .sb3-arrow{transform:rotate(90deg);justify-content:center;line-height:1;padding:0}
+  }
+
+  /* 결과 화면 버튼 */
+  .foot-btns{display:flex;gap:10px;flex-wrap:wrap}
+  .home{
+    appearance:none;border:1px solid var(--line);background:transparent;color:var(--text);
+    font-family:inherit;font-size:16px;font-weight:700;border-radius:999px;
+    min-height:56px;padding:0 24px;cursor:pointer;transition:transform .12s ease-out;
+  }
+  .home:active{transform:scale(.97)}
+
+  /* ---------- 관리자: 대기 화면 선택 / 보기 전환 ---------- */
+  .adm-standby{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:14px 16px;margin-bottom:16px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  }
+  .adm-standby h2{margin:0 0 3px;font-size:15px;font-weight:700}
+  .adm-standby p{margin:0;font-size:12px;color:var(--quiet);line-height:1.45}
+  .adm-standby p span{color:#FFCC00;font-weight:600}
+  .adm-standby-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .sb-opt{
+    appearance:none;border:1px solid var(--line);background:transparent;color:var(--quiet);
+    font-family:inherit;font-size:13px;font-weight:600;border-radius:999px;
+    padding:9px 14px;min-height:44px;cursor:pointer;transition:transform .1s ease-out;
+  }
+  .sb-opt:active{transform:scale(.96)}
+  .sb-opt.on{background:#FFCC00;color:#14150F;border-color:#FFCC00;font-weight:800}
+  .adm-viewtoggle{display:flex;gap:8px;flex-wrap:wrap}
+
+  /* ---------- 관리자: 엑셀(표) 편집 ---------- */
+  .xl-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .xl-search{
+    appearance:none;-webkit-appearance:none;
+    flex:1;min-width:180px;max-width:340px;min-height:44px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    color:var(--text);font-family:inherit;font-size:15px;padding:0 14px;
+  }
+  .xl-search::placeholder{color:var(--faint)}
+  .xl-search:focus-visible{outline:2px solid var(--key);outline-offset:1px}
+  .xl-count{font-size:13px;color:var(--quiet);white-space:nowrap}
+  .xl-wrap{
+    width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch;
+    border:1px solid var(--line);border-radius:16px;background:var(--card);
+  }
+  table.xl{border-collapse:collapse;width:100%;min-width:1120px;font-size:13px}
+  .xl th{
+    position:sticky;top:0;z-index:1;background:#24272E;color:var(--quiet);
+    font-size:12px;font-weight:700;text-align:left;white-space:nowrap;
+    padding:11px 10px;border-bottom:1px solid var(--line);
+  }
+  .xl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .xl tr:last-child td{border-bottom:0}
+  .xl tr.edited td{background:rgba(255,209,0,.045)}
+  .xl .c-thumb{width:62px}
+  .xl .thumb{width:46px;height:46px;border-radius:9px;background-size:300% 300%}
+  .xl .c-cat{white-space:nowrap;color:var(--quiet);font-size:12px}
+  .xl .c-code{white-space:nowrap;font-size:12px;color:var(--quiet);letter-spacing:.03em;font-variant-numeric:tabular-nums}
+  .xl .xl-input,.xl .xl-area{
+    width:100%;background:rgba(255,255,255,.05);border:1px solid transparent;
+    border-radius:9px;color:var(--text);font-family:inherit;font-size:13px;
+    padding:8px 9px;line-height:1.4;
+  }
+  .xl .xl-input{min-height:42px}
+  .xl .xl-area{min-height:58px;resize:vertical;display:block}
+  .xl .xl-input:focus,.xl .xl-area:focus{outline:none;border-color:var(--key);background:rgba(255,209,0,.08)}
+  .xl .c-name{min-width:210px}
+  .xl .c-price{min-width:110px}
+  .xl .c-sub{min-width:200px}
+  .xl .c-merit{min-width:300px}
+  .xl .c-reset{width:78px;text-align:center}
+  .xl-reset{
+    appearance:none;border:1px solid var(--line);background:transparent;color:var(--quiet);
+    font-family:inherit;font-size:12px;font-weight:600;border-radius:999px;
+    padding:8px 10px;min-height:44px;cursor:pointer;white-space:nowrap;transition:transform .1s ease-out;
+  }
+  .xl-reset.on{color:var(--on-key);background:var(--key);border-color:var(--key)}
+  .xl-reset:disabled{opacity:.3;cursor:default}
+  .xl-reset:not(:disabled):active{transform:scale(.95)}
+
+  /* ---------- 이벤트: 국유청 × NG 콜라보 라인 ---------- */
+  .event-cta{
+    appearance:none;width:100%;margin-top:16px;cursor:pointer;text-align:left;
+    display:flex;align-items:center;gap:14px;
+    background:linear-gradient(135deg, rgba(255,209,0,.14), rgba(255,209,0,.04));
+    border:1.5px solid rgba(255,209,0,.55);border-radius:var(--radius);
+    padding:14px 18px;color:var(--text);font-family:inherit;
+    transition:transform .12s ease-out, border-color .15s;min-height:68px;
+  }
+  .event-cta:active{transform:scale(.985)}
+  .event-cta:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+  @media (hover:hover){ .event-cta:hover{border-color:#FFCC00} }
+  .event-tag{
+    flex:none;background:#FFCC00;color:#14150F;font-size:11px;font-weight:800;
+    letter-spacing:.08em;border-radius:8px;padding:5px 9px;
+  }
+  .event-body{flex:1;min-width:0}
+  .event-body b{display:block;font-size:clamp(16px,1.8vw,19px);font-weight:800;letter-spacing:-.01em}
+  .event-body small{display:block;margin-top:3px;font-size:13px;color:var(--quiet)}
+  .event-arrow{flex:none;color:#FFCC00;font-size:20px;font-weight:700}
+
+  .collab-head{margin-bottom:14px}
+  .collab-head .hint{margin-bottom:0}
+  .collab-filter{margin-top:14px;margin-bottom:16px}
+  .collab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .collab-card{align-items:flex-start}
+  @media (max-width:860px){ .collab-grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body class="locked">
+<div id="lock" class="lock" aria-label="비밀번호 잠금">
+  <div class="lock-inner">
+    <div class="lock-brand"><i></i><span>NATIONAL GEOGRAPHIC APPAREL</span></div>
+    <h1 class="lock-title">NG 스타일 큐레이션</h1>
+    <p class="lock-sub">매장 태블릿용 화면입니다.<br>4자리 비밀번호를 입력해 주세요.</p>
+    <div class="pin-slots" id="pinSlots" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <p class="pin-msg" id="pinMsg" role="alert"></p>
+    <div class="keypad" id="keypad">
+      <button type="button" data-k="1">1</button>
+      <button type="button" data-k="2">2</button>
+      <button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button>
+      <button type="button" data-k="5">5</button>
+      <button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button>
+      <button type="button" data-k="8">8</button>
+      <button type="button" data-k="9">9</button>
+      <button type="button" class="key-fn" data-k="del" aria-label="한 자리 지우기">⌫ 지우기</button>
+      <button type="button" data-k="0">0</button>
+      <button type="button" class="key-fn" data-k="clear">초기화</button>
+    </div>
+    <button type="button" class="lock-cancel" id="lockCancel">고객 화면으로 돌아가기</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <i></i>
+      <div class="brand-text">
+        <small>NATIONAL GEOGRAPHIC APPAREL</small>
+        <h1>NG 스타일 큐레이션</h1>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="steps" id="steps"></div>
+      <button class="admin-btn" id="adminBtn" type="button">관리자</button>
+    </div>
+  </header>
+  <main id="main"></main>
+</div>
+
+<script>
+const STATE = {gender:null, age:null, use:null, cat:null, weight:null, step:-1, admin:false, admCat:'all', admView:'table', admQuery:'', standbyMode:'2', collab:false, collabGen:'all'};
+
+/* ---------- 안전한 저장소 접근 (보기 전용 링크에서도 오류 없이) ---------- */
+function safeGet(key){ try { return localStorage.getItem(key); } catch (e) { return null; } }
+function safeSet(key, val){ try { localStorage.setItem(key, val); } catch (e) {} }
+function safeRemove(key){ try { localStorage.removeItem(key); } catch (e) {} }
+const STANDBY_KEY = 'sc_standby_mode';
+const STANDBY_MODES = ['1','2','3'];
+function loadStandbyMode(){
+  const v = safeGet(STANDBY_KEY);
+  return STANDBY_MODES.includes(v) ? v : '2';
+}
+STATE.standbyMode = loadStandbyMode();
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ---------- 입장 비밀번호 잠금 ---------- */
+const PIN = '2202';
+const UNLOCK_KEY = 'styleCurationUnlockedV1';
+let unlocked = false;
+try { unlocked = sessionStorage.getItem(UNLOCK_KEY) === '1'; } catch (e) { unlocked = false; }
+let lockPurpose = 'app';
+let pinBuf = '';
+const lockInner = document.querySelector('.lock-inner');
+const lockSub = document.querySelector('.lock-sub');
+const lockCancel = document.getElementById('lockCancel');
+const pinSlots = document.getElementById('pinSlots');
+const pinMsg = document.getElementById('pinMsg');
+
+function paintPin(){
+  const slots = pinSlots.querySelectorAll('span');
+  slots.forEach((s, i) => s.classList.toggle('on', i < pinBuf.length));
+}
+function openLock(purpose){
+  clearIdle();
+  lockPurpose = purpose;
+  pinBuf = '';
+  pinMsg.textContent = '';
+  paintPin();
+  if (purpose === 'admin') {
+    lockSub.innerHTML = '관리자 화면입니다.<br>4자리 비밀번호를 입력해 주세요.';
+    lockCancel.classList.add('show');
+  } else {
+    lockSub.innerHTML = '매장 태블릿용 화면입니다.<br>4자리 비밀번호를 입력해 주세요.';
+    lockCancel.classList.remove('show');
+  }
+  document.body.classList.add('locked');
+}
+function closeLock(){
+  lockPurpose = 'app';
+  lockCancel.classList.remove('show');
+  document.body.classList.remove('locked');
+  armIdle();
+}
+function unlockNow(){
+  if (lockPurpose === 'admin') {
+    STATE.admin = true;
+    closeLock();
+    render();
+    return;
+  }
+  unlocked = true;
+  try { sessionStorage.setItem(UNLOCK_KEY, '1'); } catch (e) {}
+  closeLock();
+  render();
+}
+lockCancel.addEventListener('click', ()=>{
+  if (lockPurpose === 'admin') closeLock();
+});
+function handlePinKey(k){
+  if (k === 'clear') { pinBuf = ''; pinMsg.textContent = ''; paintPin(); return; }
+  if (k === 'del') { pinBuf = pinBuf.slice(0, -1); pinMsg.textContent = ''; paintPin(); return; }
+  if (!/^[0-9]$/.test(k) || pinBuf.length >= 4) return;
+  pinBuf += k;
+  pinMsg.textContent = '';
+  paintPin();
+  if (pinBuf.length === 4) {
+    if (pinBuf === PIN) {
+      pinMsg.textContent = '';
+      setTimeout(unlockNow, 220);
+    } else {
+      pinMsg.textContent = '비밀번호가 맞지 않아요. 다시 입력해 주세요.';
+      lockInner.classList.remove('shake');
+      void lockInner.offsetWidth;
+      lockInner.classList.add('shake');
+      setTimeout(() => { pinBuf = ''; paintPin(); }, 320);
+    }
+  }
+}
+document.getElementById('keypad').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-k]');
+  if (!b || !document.body.classList.contains('locked')) return;
+  handlePinKey(b.dataset.k);
+});
+document.addEventListener('keydown', (e) => {
+  if (!document.body.classList.contains('locked')) return;
+  if (/^[0-9]$/.test(e.key)) handlePinKey(e.key);
+  else if (e.key === 'Backspace') handlePinKey('del');
+  else if (e.key === 'Escape') {
+    if (lockPurpose === 'admin') closeLock();
+    else handlePinKey('clear');
+  }
+});
+
+const GENDER = [
+  {v:'m',   label:'남성', sub:'MEN'},
+  {v:'w',   label:'여성', sub:'WOMEN'},
+  {v:'any', label:'무관', sub:'상관없음 · 선물용', any:true}
+];
+const AGE = [
+  {v:'10',  label:'10·20대'},
+  {v:'30',  label:'30·40대'},
+  {v:'50',  label:'50대 이상'},
+  {v:'any', label:'무관', sub:'전 연령 잘 어울리는 핏', any:true}
+];
+const USE = [
+  {v:'commute', label:'출퇴근', sub:'매일 편하게'},
+  {v:'cold',    label:'한파 · 주말 외출', sub:'영하권 대비'},
+  {v:'trip',    label:'여행', sub:'가볍게 챙기기'},
+  {v:'out',     label:'등산 · 아웃도어', sub:'야외 활동'},
+  {v:'any',     label:'무관', sub:'아직 정하지 않았어요', any:true, span:true}
+];
+const CAT = [
+  {v:'down',      label:'다운 · 패딩', sub:'중량 · 헤비 · 롱패딩'},
+  {v:'lightdown', label:'경량다운',    sub:'가볍고 얇은 구스다운'},
+  {v:'jacket',    label:'자켓 · 플리스', sub:'간편한 아우터'},
+  {v:'top',       label:'티셔츠 · 집업', sub:'이너 · 단독 착용'},
+  {v:'pants',     label:'팬츠', sub:'기모 · 활동성 팬츠'},
+  {v:'shoes',     label:'방한화', sub:'패딩 부츠 · 슬립온 · 뮬'},
+  {v:'any',       label:'무관', sub:'전체 코디로 추천받기', any:true, span:true}
+];
+const WEIGHT = [
+  {v:'mid',   label:'중량', sub:'데일리로 적당한 두께'},
+  {v:'heavy', label:'헤비', sub:'한파도 막아주는 보온'},
+  {v:'any',   label:'무관', sub:'용도에 맞춰 골라주세요', any:true}
+];
+
+/* ---------- 26FW 매장 취급 131품번 카탈로그 (N.STATION 공식몰 기준) ---------- */
+const DB = {"N264MDW260": {"cat": "down", "catLabel": "다운·패딩", "weight": "헤비", "gen": "남성", "name": "안타레스 3L 모듈 구스다운 점퍼", "code": "N264MDW260", "price": "389,000원", "sub": "정가 439,000원", "img": "img/N264MDW260.jpg", "merit": "3레이어 방풍·방수 원단에 모듈처럼 레이어링 가능한 프리미엄 구스다운", "sheet": "img/sheet-01.jpg", "bgx": 0, "bgy": 0}, "N264MDW500": {"cat": "down", "catLabel": "다운·패딩", "weight": "헤비", "gen": "남성", "name": "NRN 인피니티 멀티포켓 구스다운 점퍼", "code": "N264MDW500", "price": "449,000원", "sub": "정가 499,000원", "img": "img/N264MDW500.jpg", "merit": "멀티포켓 수납과 구스다운 보온을 갖춘 NRN 유틸리티 구스다운", "sheet": "img/sheet-01.jpg", "bgx": 50, "bgy": 0}, "N264MDW520": {"cat": "down", "catLabel": "다운·패딩", "weight": "헤비", "gen": "남성", "name": "NRN 인피니티 3IN1 숏기장 구스다운 점퍼", "code": "N264MDW520", "price": "530,000원", "sub": "정가 590,000원", "img": "img/N264MDW520.jpg", "merit": "아우터·이너 분리형 3IN1, 한 벌로 세 가지 스타일 연출", "sheet": "img/sheet-01.jpg", "bgx": 100, "bgy": 0}, "N264MFJ500": {"cat": "jacket", "catLabel": "자켓·플리스", "weight": "", "gen": "남성", "name": "NRN 유틸리티 하이브리드 플리스 점퍼", "code": "N264MFJ500", "price": "229,000원", "sub": "정가 259,000원", "img": "img/N264MFJ500.jpg", "merit": "플리스와 우븐 소재 하이브리드, 가볍고 활동적인 NRN 유틸리티 점퍼", "sheet": "img/sheet-01.jpg", "bgx": 0, "bgy": 50}, "N264MFT310": {"cat": "jacket", "catLabel": "자켓·플리스", "weight": "", "gen": "남성", "name": "[OCTA] 라이닝 풀집업 자켓", "code": "N264MFT310", "price": "189,000원", "sub": "정가 219,000원", "img": "img/N264MFT310.jpg", "merit": "OCTA 라이닝으로 보온을 높인 풀집업 자켓, 아우터·미드레이어 겸용", "sheet": "img/sheet-01.jpg", "bgx": 50, "bgy": 50}, "N264MHD500": {"cat": "jacket", "catLabel": "자켓·플리스", "weight": "", "gen": "남성", "name": "[POLARTEC] NRN 슬레이트 플리스 후디", "code": "N264MHD500", "price": "119,000원", "sub": "정가 139,000원", "img": "img/N264MHD500.jpg", "merit": "POLARTEC 플리스로 가볍고 따뜻한 후디, 단독·이너레이어 모두 OK", "sheet": "img/sheet-01.jpg", "bgx": 100, "bgy": 50}, "N264MKT310": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "남성", "name": "홀가먼트 와펜 니트 하프집업", "code": "N264MKT310", "price": "189,000원", "sub": "정가 219,000원", "img": "img/N264MKT310.jpg", "merit": "홀가먼트 와펜 포인트의 하프집업 니트, 겨울 이너로 깔끔하게", "sheet": "img/sheet-01.jpg", "bgx": 0, "bgy": 100}, "N264MKT320": {"cat": "jacket", "catLabel": "자켓·플리스", "weight": "", "gen": "남성", "name": "방풍 하이브리드 풀집업 가디건", "code": "N264MKT320", "price": "179,000원", "sub": "정가 199,000원", "img": "img/N264MKT320.jpg", "merit": "방풍 소재 하이브리드 가디건, 외출 시 간편하게 걸치는 아우터", "sheet": "img/sheet-01.jpg", "bgx": 50, "bgy": 100}, "N264MPD500": {"cat": "down", "catLabel": "다운·패딩", "weight": "중량", "gen": "남성", "name": "NRN 리플렉터 프리마로프트 패딩 점퍼", "code": "N264MPD500", "price": "249,000원", "sub": "정가 279,000원", "img": "img/N264MPD500.jpg", "merit": "물·습기에 강한 프리마로프트 충전재, 리플렉터 디테일의 패딩 점퍼", "sheet": "img/sheet-01.jpg", "bgx": 100, "bgy": 100}, "N264MPD510": {"cat": "down", "catLabel": "다운·패딩", "weight": "중량", "gen": "남성", "name": "NRN 프리마로프트 슬레이트 패딩 점퍼", "code": "N264MPD510", "price": "229,000원", "sub": "정가 259,000원", "img": "img/N264MPD510.jpg", "merit": "프리마로프트 보온에 슬레이트 컬러, 눈·비 오는 날에도 든든", "sheet": "img/sheet-02.jpg", "bgx": 0, "bgy": 0}, "N264MPT010": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "남성", "name": "디블러 레귤러핏 스트레이트 기모 팬츠", "code": "N264MPT010", "price": "129,000원", "sub": "정가 149,000원", "img": "img/N264MPT010.jpg", "merit": "따뜻한 기모 안감 + 다리가 길어 보이는 스트레이트 핏, 모든 아우터와 찰떡 매치", "sheet": "img/sheet-02.jpg", "bgx": 50, "bgy": 0}, "N264MPT020": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "남성", "name": "릴렉스핏 스트레이트 기어 카고 팬츠", "code": "N264MPT020", "price": "149,000원", "sub": "정가 169,000원", "img": "img/N264MPT020.jpg", "merit": "기어 디테일 카고 포켓과 편한 릴렉스핏, 활동적인 데일리 팬츠", "sheet": "img/sheet-02.jpg", "bgx": 100, "bgy": 0}, "N264MPT030": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "남성", "name": "타마린 기모 레귤러핏 조거 카고 팬츠", "code": "N264MPT030", "price": "149,000원", "sub": "정가 169,000원", "img": "img/N264MPT030.jpg", "merit": "발목을 잡아주는 기모 조거 카고, 여행·아웃도어·주말 외출에 최적", "sheet": "img/sheet-02.jpg", "bgx": 0, "bgy": 50}, "N264MPT040": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "남성", "name": "기모 레귤러핏 팬츠", "code": "N264MPT040", "price": "129,000원", "sub": "정가 149,000원", "img": "img/N264MPT040.jpg", "merit": "한파에도 든든한 기모 레귤러핏 기본 팬츠, 어떤 아우터와도 잘 어울려요", "sheet": "img/sheet-02.jpg", "bgx": 50, "bgy": 50}, "N264MPT210": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "남성", "name": "히트텍스 슬림핏 스트레이트 팬츠", "code": "N264MPT210", "price": "149,000원", "sub": "정가 169,000원", "img": "img/N264MPT210.jpg", "merit": "히트텍스 혼방의 보온 스트레치 소재, 슬림핏 스트레이트 라인", "sheet": "img/sheet-02.jpg", "bgx": 100, "bgy": 50}, "N264MPT220": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "남성", "name": "어반스퀘어 스트레치 세미 레귤러핏 스트레이트 팬츠", "code": "N264MPT220", "price": "119,000원", "sub": "정가 139,000원", "img": "img/N264MPT220.jpg", "merit": "사계절 스트레치 원단으로 활동성 높은 세미 레귤러핏 팬츠", "sheet": "img/sheet-02.jpg", "bgx": 0, "bgy": 100}, "N264MPT510": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "남성", "name": "NRN 유틸리티 카고 아웃포켓 어드벤쳐핏 팬츠", "code": "N264MPT510", "price": "179,000원", "sub": "정가 199,000원", "img": "img/N264MPT510.jpg", "merit": "아웃포켓 카고 디자인, NRN 유틸리티 라인의 어드벤쳐핏 팬츠", "sheet": "img/sheet-02.jpg", "bgx": 50, "bgy": 100}, "N264MPT520": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "남성", "name": "NRN 리플렉터 프리마로프트 패딩 세미 레귤러핏 팬츠", "code": "N264MPT520", "price": "179,000원", "sub": "정가 199,000원", "img": "img/N264MPT520.jpg", "merit": "프리마로프트 패딩 팬츠, 한파에도 다리가 따뜻한 겨울 필수템", "sheet": "img/sheet-02.jpg", "bgx": 100, "bgy": 100}, "N264MSH350": {"cat": "jacket", "catLabel": "자켓·플리스", "weight": "", "gen": "남성", "name": "SEQUENCE 액티브 셔츠 자켓", "code": "N264MSH350", "price": "209,000원", "sub": "정가 239,000원", "img": "img/N264MSH350.jpg", "merit": "SEQUENCE 액티브 라인의 셔츠형 자켓, 산행·외출 시 가볍게", "sheet": "img/sheet-03.jpg", "bgx": 0, "bgy": 0}, "N264MSW500": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "남성", "name": "NRN 리플렉터 와플 맨투맨", "code": "N264MSW500", "price": "89,000원", "sub": "정가 99,000원", "img": "img/N264MSW500.jpg", "merit": "와플 조직 리플렉터 원단, 보온과 활동성을 챙긴 NRN 맨투맨", "sheet": "img/sheet-03.jpg", "bgx": 50, "bgy": 0}, "N264MVT350": {"cat": "jacket", "catLabel": "자켓·플리스", "weight": "", "gen": "남성", "name": "SEQUENCE 액티브 경량 베스트", "code": "N264MVT350", "price": "179,000원", "sub": "정가 199,000원", "img": "img/N264MVT350.jpg", "merit": "가볍게 걸치는 SEQUENCE 액티브 경량 베스트, 운동·외출용", "sheet": "img/sheet-03.jpg", "bgx": 100, "bgy": 0}, "N264UDV020": {"cat": "lightdown", "catLabel": "경량다운", "weight": "경량", "gen": "남녀공용", "name": "헤론 U넥 경량 구스다운 베스트", "code": "N264UDV020", "price": "129,000원", "sub": "정가 149,000원", "img": "img/N264UDV020.jpg", "merit": "팔 움직임이 자유로운 경량 구스 조끼, 운전·사무실·산책에 가장 손이 가는 템", "sheet": "img/sheet-03.jpg", "bgx": 0, "bgy": 50}, "N264UDW010": {"cat": "lightdown", "catLabel": "경량다운", "weight": "경량", "gen": "남녀공용", "name": "라이트팩 후드 경량 덕다운 점퍼", "code": "N264UDW010", "price": "229,000원", "sub": "정가 259,000원", "img": "img/N264UDW010.jpg", "merit": "파우치형 패커블 초경량 덕다운, 가방에 쏙 들어가 여행·간절기에 딱", "sheet": "img/sheet-03.jpg", "bgx": 50, "bgy": 50}, "N264UDW020": {"cat": "lightdown", "catLabel": "경량다운", "weight": "경량", "gen": "남녀공용", "name": "헤론 U넥 경량 구스다운 점퍼", "code": "N264UDW020", "price": "149,000원", "sub": "정가 169,000원", "img": "img/N264UDW020.jpg", "merit": "코트·패딩 안에 겹쳐 입기 딱 좋은 깔끔한 U넥 · 구스 충전재로 얇아도 따뜻", "sheet": "img/sheet-03.jpg", "bgx": 100, "bgy": 50}, "N264UDW022": {"cat": "lightdown", "catLabel": "경량다운", "weight": "경량", "gen": "남녀공용", "name": "헤론 스탠드넥 경량 구스다운 점퍼", "code": "N264UDW022", "price": "169,000원", "sub": "정가 189,000원", "img": "img/N264UDW022.jpg", "merit": "목까지 올라오는 스탠드넥 구스다운, 간절기 단품·한겨울 이너 모두 OK", "sheet": "img/sheet-03.jpg", "bgx": 0, "bgy": 100}, "N264UDW024": {"cat": "lightdown", "catLabel": "경량다운", "weight": "경량", "gen": "남녀공용", "name": "경량 후드 덕다운 점퍼", "code": "N264UDW024", "price": "179,000원", "sub": "정가 199,000원", "img": "img/N264UDW024.jpg", "merit": "가볍고 부드러운 후드 덕다운, 간절기부터 초겨울까지 데일리로", "sheet": "img/sheet-03.jpg", "bgx": 50, "bgy": 100}, "N264UDW121": {"cat": "down", "catLabel": "다운·패딩", "weight": "중량", "gen": "남녀공용", "name": "레이만 스탠드넥 덕다운 점퍼", "code": "N264UDW121", "price": "269,000원", "sub": "정가 299,000원", "img": "img/N264UDW121.jpg", "merit": "군더더기 없는 깔끔한 스탠드넥, 출퇴근·평일 캐주얼 어디나 어울리는 20만 원대 다운", "sheet": "img/sheet-03.jpg", "bgx": 100, "bgy": 100}, "N264UDW140": {"cat": "down", "catLabel": "다운·패딩", "weight": "중량", "gen": "남녀공용", "name": "타루가 블루종 덕다운 점퍼", "code": "N264UDW140", "price": "359,000원", "sub": "정가 399,000원", "img": "img/N264UDW140.jpg", "merit": "블루종 실루엣의 덕다운 점퍼, 캐주얼하면서도 탄탄한 보온", "sheet": "img/sheet-04.jpg", "bgx": 0, "bgy": 0}, "N264UDW150": {"cat": "down", "catLabel": "다운·패딩", "weight": "중량", "gen": "남녀공용", "name": "퓨어이펙트 후드 덕다운 점퍼", "code": "N264UDW150", "price": "389,000원", "sub": "정가 439,000원", "img": "img/N264UDW150.jpg", "merit": "950 필파워 머스코비 다운, 둔하지 않은 볼륨감으로 한겨울까지 탄탄하게", "sheet": "img/sheet-04.jpg", "bgx": 50, "bgy": 0}, "N264UDW151": {"cat": "down", "catLabel": "다운·패딩", "weight": "중량", "gen": "남녀공용", "name": "퓨어이펙트 스탠드넥 덕다운 점퍼", "code": "N264UDW151", "price": "359,000원", "sub": "정가 399,000원", "img": "img/N264UDW151.jpg", "merit": "다운백 없는 3레이어 구조로 털 빠짐 최소화 · 헤비급 따뜻함에 가벼운 무게", "sheet": "img/sheet-04.jpg", "bgx": 100, "bgy": 0}, "N264UDW152": {"cat": "down", "catLabel": "다운·패딩", "weight": "헤비", "gen": "남녀공용", "name": "퓨어이펙트 리버서블 후드 덕다운 점퍼", "code": "N264UDW152", "price": "409,000원", "sub": "정가 459,000원", "img": "img/N264UDW152.jpg", "merit": "앞뒤 양면 2-Way 착용, 950 필파워 머스코비 다운으로 한 벌로 두 가지 연출", "sheet": "img/sheet-04.jpg", "bgx": 0, "bgy": 50}, "N264UDW154": {"cat": "lightdown", "catLabel": "경량다운", "weight": "경량", "gen": "남녀공용", "name": "퓨어이펙트 UL 후드 덕다운 점퍼", "code": "N264UDW154", "price": "269,000원", "sub": "정가 299,000원", "img": "img/N264UDW154.jpg", "merit": "10데니어 초경량 원단 + 950 필파워, 입은 듯 안 입은 듯 가벼운 보온", "sheet": "img/sheet-04.jpg", "bgx": 50, "bgy": 50}, "N264UDW160": {"cat": "down", "catLabel": "다운·패딩", "weight": "헤비", "gen": "남녀공용", "name": "카이만 프로 롱기장 구스다운 점퍼", "code": "N264UDW160", "price": "359,000원", "sub": "신규 멤버십 기준 (공식몰 389,000원)", "img": "img/N264UDW160.jpg", "merit": "무릎까지 덮는 구스다운, 영하권 한파 완벽 차단 · 매장 신규 멤버십 특가", "sheet": "img/sheet-04.jpg", "bgx": 100, "bgy": 50}, "N264UDW162": {"cat": "down", "catLabel": "다운·패딩", "weight": "헤비", "gen": "남녀공용", "name": "카이만 숏기장 후드 구스 다운 점퍼", "code": "N264UDW162", "price": "359,000원", "sub": "정가 399,000원", "img": "img/N264UDW162.jpg", "merit": "카이만 프로의 숏기장 후드 버전, 롱기장 부담 없이 가볍고 따뜻해요", "sheet": "img/sheet-04.jpg", "bgx": 0, "bgy": 100}, "N264UDW180": {"cat": "down", "catLabel": "다운·패딩", "weight": "중량", "gen": "남녀공용", "name": "골든몰 후디 구스다운 점퍼", "code": "N264UDW180", "price": "319,000원", "sub": "정가 359,000원", "img": "img/N264UDW180.jpg", "merit": "후드 일체형 구스다운, 야외 활동 시 찬 바람을 막아주는 탄탄한 아웃도어 핏", "sheet": "img/sheet-04.jpg", "bgx": 50, "bgy": 100}, "N264UDW210": {"cat": "lightdown", "catLabel": "경량다운", "weight": "경량", "gen": "남녀공용", "name": "[PERTEX] 토르니에 경량 블루종 구스다운 점퍼", "code": "N264UDW210", "price": "219,000원", "sub": "정가 249,000원", "img": "img/N264UDW210.jpg", "merit": "PERTEX 방풍 원단에 경량 구스다운, 블루종 핏으로 깔끔한 겨울 외출", "sheet": "img/sheet-04.jpg", "bgx": 100, "bgy": 100}, "N264UDW230": {"cat": "lightdown", "catLabel": "경량다운", "weight": "경량", "gen": "남녀공용", "name": "글래시어 스탠드넥 튜브 구스다운 점퍼", "code": "N264UDW230", "price": "229,000원", "sub": "정가 259,000원", "img": "img/N264UDW230.jpg", "merit": "튜브 퀼팅 구조의 스탠드넥 구스다운, 목까지 따뜻하게 감싸는 데일리 점퍼", "sheet": "img/sheet-05.jpg", "bgx": 0, "bgy": 0}, "N264UDW250": {"cat": "down", "catLabel": "다운·패딩", "weight": "중량", "gen": "남녀공용", "name": "[PERTEX] 오베론 후드 구스다운 점퍼", "code": "N264UDW250", "price": "359,000원", "sub": "정가 399,000원", "img": "img/N264UDW250.jpg", "merit": "PERTEX 소재로 방풍·발수에 강한 후드 구스다운, 겨울 아웃도어에 든든", "sheet": "img/sheet-05.jpg", "bgx": 50, "bgy": 0}, "N264UDW330": {"cat": "down", "catLabel": "다운·패딩", "weight": "헤비", "gen": "남녀공용", "name": "아틀라스 프로 고어 윈드스토퍼 구스다운 점퍼", "code": "N264UDW330", "price": "820,000원", "sub": "정가 890,000원", "img": "img/N264UDW330.jpg", "merit": "GORE WINDSTOPPER 방풍 원단 + 구스다운, 프리미엄 아웃도어 라인", "sheet": "img/sheet-05.jpg", "bgx": 100, "bgy": 0}, "N264UDW641": {"cat": "lightdown", "catLabel": "경량다운", "weight": "경량", "gen": "남녀공용", "name": "[국유청 X NG] 헤론 단청 구스다운 점퍼", "code": "N264UDW641", "price": "169,000원", "sub": "정가 189,000원", "img": "img/N264UDW641.jpg", "merit": "국가유산청 컬래버 단청 패턴 헤론 경량 구스다운, 특별한 한정 디자인", "sheet": "img/sheet-05.jpg", "bgx": 0, "bgy": 50}, "N264UDW910": {"cat": "lightdown", "catLabel": "경량다운", "weight": "경량", "gen": "남녀공용", "name": "라이트팩 후드 경량 덕다운 점퍼", "code": "N264UDW910", "price": "229,000원", "sub": "정가 259,000원", "img": "img/N264UDW910.jpg", "merit": "파우치형 패커블 초경량 덕다운, 가방에 쏙 들어가 여행·간절기에 딱", "sheet": "img/sheet-05.jpg", "bgx": 50, "bgy": 50}, "N264UFJ150": {"cat": "jacket", "catLabel": "자켓·플리스", "weight": "", "gen": "남녀공용", "name": "코스토니 후드 플리스 자켓", "code": "N264UFJ150", "price": "169,000원", "sub": "정가 189,000원", "img": "img/N264UFJ150.jpg", "merit": "고윤정·허남준 캠페인 시그니처 플리스, 포근한 양털 텍스처로 단독·이너 겸용", "sheet": "img/sheet-05.jpg", "bgx": 100, "bgy": 50}, "N264UFJ151": {"cat": "jacket", "catLabel": "자켓·플리스", "weight": "", "gen": "남녀공용", "name": "코스토니 스탠드넥 플리스 자켓", "code": "N264UFJ151", "price": "159,000원", "sub": "정가 179,000원", "img": "img/N264UFJ151.jpg", "merit": "후드 없이 깔끔한 하이넥 플리스, 아우터 안에 겹쳐 입어도 목이 편한 베스트", "sheet": "img/sheet-05.jpg", "bgx": 0, "bgy": 100}, "N264UFJ152": {"cat": "jacket", "catLabel": "자켓·플리스", "weight": "", "gen": "남녀공용", "name": "NRN 쉐르파 포켓 배색 후드 자켓", "code": "N264UFJ152", "price": "189,000원", "sub": "정가 219,000원", "img": "img/N264UFJ152.jpg", "merit": "배색 포켓 포인트의 도톰한 쉐르파, 하나만 걸쳐도 스타일이 사는 아카이브 룩", "sheet": "img/sheet-05.jpg", "bgx": 50, "bgy": 100}, "N264UFJ155": {"cat": "jacket", "catLabel": "자켓·플리스", "weight": "", "gen": "남녀공용", "name": "코스토니 리버시블 자켓", "code": "N264UFJ155", "price": "279,000원", "sub": "정가 279,000원 · 2컬러", "img": "img/N264UFJ155.jpg", "merit": "한쪽은 포근한 플리스, 다른 쪽은 변온 프린트 소재 — 양면 착용 코스토니", "sheet": "img/sheet-05.jpg", "bgx": 100, "bgy": 100}, "N264UFJ160": {"cat": "jacket", "catLabel": "자켓·플리스", "weight": "", "gen": "남녀공용", "name": "시로 마이크로 플리스 후드 집업", "code": "N264UFJ160", "price": "99,000원", "sub": "정가 119,000원", "img": "img/N264UFJ160.jpg", "merit": "부드러운 마이크로 플리스 후드 집업, 시로 플리스 셋업으로 함께 입기 좋아요", "sheet": "img/sheet-06.jpg", "bgx": 0, "bgy": 0}, "N264UFJ161": {"cat": "jacket", "catLabel": "자켓·플리스", "weight": "", "gen": "남녀공용", "name": "시로 마이크로 플리스 스탠드넥 풀집업", "code": "N264UFJ161", "price": "99,000원", "sub": "정가 119,000원", "img": "img/N264UFJ161.jpg", "merit": "목을 감싸는 스탠드넥 마이크로 플리스, 가볍고 포근한 겨울 이너", "sheet": "img/sheet-06.jpg", "bgx": 50, "bgy": 0}, "N264UFT040": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "남녀공용", "name": "핀테일 폴리샤 세미오버핏 후드 풀집업", "code": "N264UFT040", "price": "139,000원", "sub": "정가 159,000원", "img": "img/N264UFT040.jpg", "merit": "도톰하고 부드러운 폴리샤 기모 후드 집업, 셋업·단독 모두 활용도 최고", "sheet": "img/sheet-06.jpg", "bgx": 100, "bgy": 0}, "N264UFT050": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "남녀공용", "name": "아르켈론 더블웜 기모 우븐 베이직핏 후드 풀집업", "code": "N264UFT050", "price": "179,000원", "sub": "정가 199,000원", "img": "img/N264UFT050.jpg", "merit": "방풍 우븐 + 이중 기모로 초겨울엔 아우터, 한겨울엔 미드레이어로 입는 셋업 집업", "sheet": "img/sheet-06.jpg", "bgx": 0, "bgy": 50}, "N264UFV150": {"cat": "jacket", "catLabel": "자켓·플리스", "weight": "", "gen": "남녀공용", "name": "코스토니 스탠드넥 플리스 베스트", "code": "N264UFV150", "price": "129,000원", "sub": "정가 149,000원", "img": "img/N264UFV150.jpg", "merit": "팔 움직임이 편한 스탠드넥 플리스 조끼, 실내·운전·레이어드에 가볍게 톡", "sheet": "img/sheet-06.jpg", "bgx": 50, "bgy": 50}, "N264UHD030": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "남녀공용", "name": "기모 동물그래픽 세미오버핏 후디", "code": "N264UHD030", "price": "109,000원", "sub": "정가 129,000원", "img": "img/N264UHD030.jpg", "merit": "귀여운 동물 그래픽 포인트의 기모 후디, 세미오버핏으로 편하게", "sheet": "img/sheet-06.jpg", "bgx": 100, "bgy": 50}, "N264UHD632": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "남녀공용", "name": "[국유청 X NG] 단청 그래픽 후드", "code": "N264UHD632", "price": "129,000원", "sub": "정가 149,000원", "img": "img/N264UHD632.jpg", "merit": "국가유산청 컬래버 단청 그래픽이 들어간 후드, 소장 가치 있는 한정 컬렉션", "sheet": "img/sheet-06.jpg", "bgx": 0, "bgy": 100}, "N264UJP330": {"cat": "jacket", "catLabel": "자켓·플리스", "weight": "", "gen": "남녀공용", "name": "[OCTA] 베이드 후드 풀집업 자켓", "code": "N264UJP330", "price": "179,000원", "sub": "정가 199,000원", "img": "img/N264UJP330.jpg", "merit": "OCTA 라이닝으로 가볍고 따뜻한 후드 풀집업 자켓, 아우터로 단독 착용", "sheet": "img/sheet-06.jpg", "bgx": 50, "bgy": 100}, "N264UKT020": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "남녀공용", "name": "가먼트다잉 라운드 니트", "code": "N264UKT020", "price": "139,000원", "sub": "정가 159,000원", "img": "img/N264UKT020.jpg", "merit": "원단 염색 가먼트다잉 특유의 깊은 컬러, 라운드 니트로 매일 입기 좋아요", "sheet": "img/sheet-06.jpg", "bgx": 100, "bgy": 100}, "N264UPT040": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "남녀공용", "name": "핀테일 폴리샤 릴렉스핏 스트레이트 팬츠", "code": "N264UPT040", "price": "109,000원", "sub": "정가 129,000원", "img": "img/N264UPT040.jpg", "merit": "후드 풀집업과 한 벌로 입는 부드러운 폴리샤 셋업 팬츠, 편안한 릴렉스핏", "sheet": "img/sheet-07.jpg", "bgx": 0, "bgy": 0}, "N264UPT050": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "남녀공용", "name": "아르켈론 더블웜 기모 우븐 레귤러핏 스트레이트 카고 팬츠", "code": "N264UPT050", "price": "139,000원", "sub": "정가 159,000원", "img": "img/N264UPT050.jpg", "merit": "이중 기모 우븐 소재로 한파에도 다리가 시리지 않는 스트레이트 카고 팬츠", "sheet": "img/sheet-07.jpg", "bgx": 50, "bgy": 0}, "N264UPT051": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "남녀공용", "name": "아르켈론 더블웜 기모 우븐 레귤러핏 조거 팬츠", "code": "N264UPT051", "price": "139,000원", "sub": "정가 159,000원", "img": "img/N264UPT051.jpg", "merit": "아르켈론 더블웜 기모 우븐 소재의 조거 핏, 찬 바람 막아주는 활동적인 팬츠", "sheet": "img/sheet-07.jpg", "bgx": 100, "bgy": 0}, "N264UPT060": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "남녀공용", "name": "시로 플리스 릴렉스핏 카고 조거 팬츠", "code": "N264UPT060", "price": "99,000원", "sub": "정가 119,000원", "img": "img/N264UPT060.jpg", "merit": "시로 플리스 소재 카고 조거 팬츠, 후드 집업과 함께 셋업으로 입기 좋아요", "sheet": "img/sheet-07.jpg", "bgx": 0, "bgy": 50}, "N264UPT070": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "남녀공용", "name": "코듀로이 릴렉스핏 스트레이트 단품 팬츠", "code": "N264UPT070", "price": "139,000원", "sub": "정가 159,000원", "img": "img/N264UPT070.jpg", "merit": "따뜻한 코듀로이 원단의 스트레이트 팬츠, 겨울 감성 데일리 팬츠", "sheet": "img/sheet-07.jpg", "bgx": 50, "bgy": 50}, "N264UPT634": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "남녀공용", "name": "[국유청 X NG] 단청 와이드핏 팬츠", "code": "N264UPT634", "price": "99,000원", "sub": "정가 119,000원", "img": "img/N264UPT634.jpg", "merit": "단청 패턴 포인트의 와이드핏 팬츠, 국유청 컬래버 한정 라인", "sheet": "img/sheet-07.jpg", "bgx": 100, "bgy": 50}, "N264USH070": {"cat": "jacket", "catLabel": "자켓·플리스", "weight": "", "gen": "남녀공용", "name": "코듀로이 셔츠형 자켓", "code": "N264USH070", "price": "129,000원", "sub": "정가 149,000원", "img": "img/N264USH070.jpg", "merit": "코듀로이 셔츠형 자켓, 단독 착용부터 다운 이너까지 겨울 데일리 아우터", "sheet": "img/sheet-07.jpg", "bgx": 0, "bgy": 100}, "N264USW020": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "남녀공용", "name": "폴리카터 베이직핏 기모 맨투맨", "code": "N264USW020", "price": "79,000원", "sub": "정가 89,000원", "img": "img/N264USW020.jpg", "merit": "폴리카터 안감으로 보온을 높인 베이직핏 기모 맨투맨, 7만 원대 가성비", "sheet": "img/sheet-07.jpg", "bgx": 50, "bgy": 100}, "N264USW030": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "남녀공용", "name": "그래픽 기모 세미오버핏 맨투맨", "code": "N264USW030", "price": "89,000원", "sub": "정가 109,000원", "img": "img/N264USW030.jpg", "merit": "8만 원대 가성비 좋은 기모 맨투맨, 세미오버핏으로 편하게 데일리 착용", "sheet": "img/sheet-07.jpg", "bgx": 100, "bgy": 100}, "N264USW050": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "남녀공용", "name": "아르켈론 더블웜 기모 우븐 맨투맨", "code": "N264USW050", "price": "129,000원", "sub": "정가 149,000원", "img": "img/N264USW050.jpg", "merit": "이중 기모 우븐 원단으로 바람을 막아주는 고보온 겨울 맨투맨", "sheet": "img/sheet-08.jpg", "bgx": 0, "bgy": 0}, "N264USW060": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "남녀공용", "name": "기모 하프집업 맨투맨", "code": "N264USW060", "price": "109,000원", "sub": "정가 129,000원", "img": "img/N264USW060.jpg", "merit": "목까지 지퍼를 올려 입을 수 있는 따뜻한 기모 하프집업, 실내외 온도 조절 편리", "sheet": "img/sheet-08.jpg", "bgx": 50, "bgy": 0}, "N264USW180": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "남녀공용", "name": "클라우드 플리스 하프넥 풀오버", "code": "N264USW180", "price": "109,000원", "sub": "정가 129,000원", "img": "img/N264USW180.jpg", "merit": "구름처럼 부드러운 양면 플리스, 다운 속에 받쳐 입으면 체감 온도가 확 올라가요", "sheet": "img/sheet-08.jpg", "bgx": 100, "bgy": 0}, "N264USW630": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "남녀공용", "name": "[국유청 X NG] 민화 그래픽 맨투맨", "code": "N264USW630", "price": "109,000원", "sub": "정가 129,000원", "img": "img/N264USW630.jpg", "merit": "국가유산청 컬래버 민화 그래픽 맨투맨, 따뜻한 기모에 예술적인 포인트", "sheet": "img/sheet-08.jpg", "bgx": 0, "bgy": 50}, "N264USW631": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "남녀공용", "name": "[국유청 X NG] 나전칠기 그래픽 맨투맨", "code": "N264USW631", "price": "89,000원", "sub": "정가 109,000원", "img": "img/N264USW631.jpg", "merit": "나전칠기 문양을 담은 그래픽 맨투맨, 국유청 컬래버 한정 라인", "sheet": "img/sheet-08.jpg", "bgx": 50, "bgy": 50}, "N264USW642": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "남녀공용", "name": "[국유청 X NG] 단청 클라우드플리스 하프넥", "code": "N264USW642", "price": "129,000원", "sub": "정가 149,000원", "img": "img/N264USW642.jpg", "merit": "단청 패턴을 입은 클라우드플리스 하프넥, 가볍고 포근한 한정 컬렉션", "sheet": "img/sheet-08.jpg", "bgx": 100, "bgy": 50}, "N264UWT010": {"cat": "shoes", "catLabel": "방한화", "weight": "", "gen": "남녀공용", "name": "플러피 솔라 슬립온", "code": "N264UWT010", "price": "89,000원", "sub": "정가 99,000원", "img": "img/N264UWT010.jpg", "merit": "신고 벗기 편한 패딩 슬립온, 가볍고 따뜻한 데일리 방한화", "sheet": "img/sheet-08.jpg", "bgx": 0, "bgy": 100}, "N264UWT020": {"cat": "shoes", "catLabel": "방한화", "weight": "", "gen": "남녀공용", "name": "플러피 솔라 부츠", "code": "N264UWT020", "price": "99,000원", "sub": "정가 119,000원", "img": "img/N264UWT020.jpg", "merit": "발열 안감 + 가벼운 착화감의 앵클 패딩 부츠, 숏·롱다운 어디에나 잘 어울려요", "sheet": "img/sheet-08.jpg", "bgx": 50, "bgy": 100}, "N264UWT030": {"cat": "shoes", "catLabel": "방한화", "weight": "", "gen": "남녀공용", "name": "네오 허들링", "code": "N264UWT030", "price": "119,000원", "sub": "정가 139,000원", "img": "img/N264UWT030.jpg", "merit": "우수한 보온 안감 + 강력한 아이스락 접지력, 한파·눈길에도 끄떡없는 대표 방한화", "sheet": "img/sheet-08.jpg", "bgx": 100, "bgy": 100}, "N264UWT040": {"cat": "shoes", "catLabel": "방한화", "weight": "", "gen": "남녀공용", "name": "지오로브", "code": "N264UWT040", "price": "89,000원", "sub": "정가 109,000원", "img": "img/N264UWT040.jpg", "merit": "깔끔한 어반 스니커즈 실루엣의 가벼운 겨울 방한화, 데일리 코디에 무난해요", "sheet": "img/sheet-09.jpg", "bgx": 0, "bgy": 0}, "N264UWT050": {"cat": "shoes", "catLabel": "방한화", "weight": "", "gen": "남녀공용", "name": "루나 뮬", "code": "N264UWT050", "price": "89,000원", "sub": "정가 99,000원", "img": "img/N264UWT050.jpg", "merit": "뒤꿈치 부담 없이 쓱 신는 포근한 패딩 뮬, 가벼운 외출·캠핑·운전용으로 인기", "sheet": "img/sheet-09.jpg", "bgx": 50, "bgy": 0}, "N264UWT060": {"cat": "shoes", "catLabel": "방한화", "weight": "", "gen": "남녀공용", "name": "플러피 솔라 슬립온 OG", "code": "N264UWT060", "price": "89,000원", "sub": "정가 99,000원", "img": "img/N264UWT060.jpg", "merit": "한정 OG 컬러의 플러피 솔라 슬립온, 포근한 발열 안감과 편한 착화감", "sheet": "img/sheet-09.jpg", "bgx": 100, "bgy": 0}, "N264UWT070": {"cat": "shoes", "catLabel": "방한화", "weight": "", "gen": "남녀공용", "name": "플러피 솔라 부츠 OG", "code": "N264UWT070", "price": "99,000원", "sub": "정가 119,000원", "img": "img/N264UWT070.jpg", "merit": "OG 컬러로 돌아온 플러피 솔라 부츠, 가벼운 앵클 패딩 부츠", "sheet": "img/sheet-09.jpg", "bgx": 0, "bgy": 50}, "N264WDV020": {"cat": "lightdown", "catLabel": "경량다운", "weight": "경량", "gen": "여성", "name": "W' 헤론 U넥 경량 구스다운 베스트", "code": "N264WDV020", "price": "129,000원", "sub": "정가 149,000원", "img": "img/N264WDV020.jpg", "merit": "가볍고 부해 보이지 않는 여성 경량 베스트, 코트 속 보온 레이어드 추천", "sheet": "img/sheet-09.jpg", "bgx": 50, "bgy": 50}, "N264WDV041": {"cat": "lightdown", "catLabel": "경량다운", "weight": "경량", "gen": "여성", "name": "W' 니트라이크 후드 덕다운 베스트", "code": "N264WDV041", "price": "209,000원", "sub": "정가 239,000원", "img": "img/N264WDV041.jpg", "merit": "니트처럼 포근한 후드 덕다운 베스트, 가볍게 걸쳐 입는 겨울 레이어", "sheet": "img/sheet-09.jpg", "bgx": 100, "bgy": 50}, "N264WDW010": {"cat": "lightdown", "catLabel": "경량다운", "weight": "경량", "gen": "여성", "name": "W' 라이트팩 경량 후드 덕다운 점퍼", "code": "N264WDW010", "price": "229,000원", "sub": "정가 259,000원", "img": "img/N264WDW010.jpg", "merit": "파우치형 패커블 여성 라이트팩 덕다운, 가방에 쏙 들어가는 초경량", "sheet": "img/sheet-09.jpg", "bgx": 0, "bgy": 100}, "N264WDW020": {"cat": "lightdown", "catLabel": "경량다운", "weight": "경량", "gen": "여성", "name": "W' 헤론 U넥 경량 구스다운 점퍼", "code": "N264WDW020", "price": "149,000원", "sub": "정가 169,000원", "img": "img/N264WDW020.jpg", "merit": "슬림한 여성 전용 U넥 핏, 실내 가디건 대용부터 아우터 이너까지 만능", "sheet": "img/sheet-09.jpg", "bgx": 50, "bgy": 100}, "N264WDW021": {"cat": "lightdown", "catLabel": "경량다운", "weight": "경량", "gen": "여성", "name": "W' 헤론 U넥 글로시 구스다운 점퍼", "code": "N264WDW021", "price": "159,000원", "sub": "정가 179,000원", "img": "img/N264WDW021.jpg", "merit": "글로시 광택 원단의 여성 헤론 U넥 구스다운, 슬림한 핏과 은은한 광택", "sheet": "img/sheet-09.jpg", "bgx": 100, "bgy": 100}, "N264WDW025": {"cat": "lightdown", "catLabel": "경량다운", "weight": "경량", "gen": "여성", "name": "W' 경량 덕다운 점퍼", "code": "N264WDW025", "price": "139,000원", "sub": "정가 159,000원", "img": "img/N264WDW025.jpg", "merit": "가볍게 걸치는 여성 경량 덕다운, 부해 보이지 않는 데일리 핏", "sheet": "img/sheet-10.jpg", "bgx": 0, "bgy": 0}, "N264WDW070": {"cat": "down", "catLabel": "다운·패딩", "weight": "중량", "gen": "여성", "name": "W' 물결 퀼팅 덕다운 점퍼", "code": "N264WDW070", "price": "269,000원", "sub": "정가 299,000원", "img": "img/N264WDW070.jpg", "merit": "물결 퀼팅 패턴이 포인트인 여성 덕다운 점퍼, 부드럽고 세련된 실루엣", "sheet": "img/sheet-10.jpg", "bgx": 50, "bgy": 0}, "N264WDW121": {"cat": "down", "catLabel": "다운·패딩", "weight": "중량", "gen": "여성", "name": "W' 레이만 스탠드넥 덕다운 점퍼", "code": "N264WDW121", "price": "269,000원", "sub": "정가 299,000원", "img": "img/N264WDW121.jpg", "merit": "부담 없는 20만 원대 가격에 탄탄한 보온력, 매일 손이 가는 여성 데일리 덕다운", "sheet": "img/sheet-10.jpg", "bgx": 100, "bgy": 0}, "N264WDW130": {"cat": "down", "catLabel": "다운·패딩", "weight": "중량", "gen": "여성", "name": "W' 레녹 셔링 스탠드넥 덕다운 점퍼", "code": "N264WDW130", "price": "289,000원", "sub": "정가 329,000원", "img": "img/N264WDW130.jpg", "merit": "은은한 광택과 셔링 디테일로 세련된 라인, 꾸민 듯 안 꾸민 듯 데일리 핏", "sheet": "img/sheet-10.jpg", "bgx": 0, "bgy": 50}, "N264WDW131": {"cat": "down", "catLabel": "다운·패딩", "weight": "중량", "gen": "여성", "name": "W' 레녹 스탠드넥 구스다운 점퍼", "code": "N264WDW131", "price": "319,000원", "sub": "정가 359,000원", "img": "img/N264WDW131.jpg", "merit": "구스다운 충전재의 레녹 스탠드넥, 깔끔한 핏으로 데일리·출퇴근 모두", "sheet": "img/sheet-10.jpg", "bgx": 50, "bgy": 50}, "N264WDW150": {"cat": "down", "catLabel": "다운·패딩", "weight": "헤비", "gen": "여성", "name": "W' 레녹 후드 중기장 구스다운 점퍼", "code": "N264WDW150", "price": "449,000원", "sub": "정가 499,000원", "img": "img/N264WDW150.jpg", "merit": "허벅지까지 덮는 중기장 후드 구스다운, 한파에도 포근한 여성 롱패딩", "sheet": "img/sheet-10.jpg", "bgx": 100, "bgy": 50}, "N264WDW151": {"cat": "down", "catLabel": "다운·패딩", "weight": "중량", "gen": "여성", "name": "W' 퓨어이펙트 스탠드넥 다운 점퍼", "code": "N264WDW151", "price": "359,000원", "sub": "정가 399,000원", "img": "img/N264WDW151.jpg", "merit": "목선을 깔끔하게 감싸는 스탠드넥 + 950 필파워 초경량 보온", "sheet": "img/sheet-10.jpg", "bgx": 0, "bgy": 100}, "N264WDW152": {"cat": "down", "catLabel": "다운·패딩", "weight": "중량", "gen": "여성", "name": "W' 퓨어이펙트 후드 덕다운 점퍼", "code": "N264WDW152", "price": "389,000원", "sub": "정가 439,000원", "img": "img/N264WDW152.jpg", "merit": "후드 일체형 950 필파워, 가벼우면서도 얼굴이 작아 보이는 볼륨 실루엣", "sheet": "img/sheet-10.jpg", "bgx": 50, "bgy": 100}, "N264WDW153": {"cat": "down", "catLabel": "다운·패딩", "weight": "헤비", "gen": "여성", "name": "W' 퓨어이펙트 리버시블 후드 덕다운 점퍼", "code": "N264WDW153", "price": "409,000원", "sub": "정가 459,000원", "img": "img/N264WDW153.jpg", "merit": "앞뒤 양면 2-Way 스타일링, 950 필파워 고보온 프리미엄 다운", "sheet": "img/sheet-10.jpg", "bgx": 100, "bgy": 100}, "N264WDW154": {"cat": "lightdown", "catLabel": "경량다운", "weight": "경량", "gen": "여성", "name": "W' 퓨어이펙트 UL 후드 덕다운 점퍼", "code": "N264WDW154", "price": "269,000원", "sub": "정가 299,000원", "img": "img/N264WDW154.jpg", "merit": "10데니어 초경량에 950 필파워, 가방에 쏙 들어가는 여행·데일리 필수템", "sheet": "img/sheet-11.jpg", "bgx": 0, "bgy": 0}, "N264WDW160": {"cat": "down", "catLabel": "다운·패딩", "weight": "헤비", "gen": "여성", "name": "W' 카이만 프로 롱기장 구스다운 점퍼", "code": "N264WDW160", "price": "359,000원", "sub": "신규 멤버십 기준 (공식몰 389,000원)", "img": "img/N264WDW160.jpg", "merit": "여성 라인 카이만 프로 롱기장 구스다운, 매장 신규 멤버십 특가", "sheet": "img/sheet-11.jpg", "bgx": 50, "bgy": 0}, "N264WDW162": {"cat": "down", "catLabel": "다운·패딩", "weight": "헤비", "gen": "여성", "name": "W' 카이만 숏 후디 구스다운 점퍼", "code": "N264WDW162", "price": "359,000원", "sub": "정가 399,000원", "img": "img/N264WDW162.jpg", "merit": "카이만의 여성 숏 후디 구스다운, 가볍고 따뜻한 크롭 기장", "sheet": "img/sheet-11.jpg", "bgx": 100, "bgy": 0}, "N264WDW170": {"cat": "down", "catLabel": "다운·패딩", "weight": "중량", "gen": "여성", "name": "W' 레더라이크 덕다운 점퍼", "code": "N264WDW170", "price": "289,000원", "sub": "정가 329,000원", "img": "img/N264WDW170.jpg", "merit": "가죽 같은 매끈한 레더라이크 소재의 덕다운, 포인트 아우터로 제격", "sheet": "img/sheet-11.jpg", "bgx": 0, "bgy": 50}, "N264WDW180": {"cat": "down", "catLabel": "다운·패딩", "weight": "중량", "gen": "여성", "name": "W' 골든몰 후드 구스다운 점퍼", "code": "N264WDW180", "price": "319,000원", "sub": "정가 359,000원", "img": "img/N264WDW180.jpg", "merit": "후드 일체형 여성 골든몰 구스다운, 탄탄한 보온과 아웃도어핏", "sheet": "img/sheet-11.jpg", "bgx": 50, "bgy": 50}, "N264WDW240": {"cat": "down", "catLabel": "다운·패딩", "weight": "중량", "gen": "여성", "name": "W' 소매 하이브리드 구스다운 점퍼", "code": "N264WDW240", "price": "179,000원", "sub": "정가 199,000원", "img": "img/N264WDW240.jpg", "merit": "소매 부분 하이브리드 설계로 움직임이 편한 구스다운, 데일리·출퇴근용", "sheet": "img/sheet-11.jpg", "bgx": 100, "bgy": 50}, "N264WDW260": {"cat": "lightdown", "catLabel": "경량다운", "weight": "경량", "gen": "여성", "name": "W' 경량 롱기장 구스다운", "code": "N264WDW260", "price": "359,000원", "sub": "정가 359,000원 · 신규 회원가 349,000원", "img": "img/N264WDW260.jpg", "merit": "롱기장 경량 구스다운, 무릎 아래까지 가볍게 보온하는 여성 롱패딩", "sheet": "img/sheet-11.jpg", "bgx": 0, "bgy": 100}, "N264WDW310": {"cat": "down", "catLabel": "다운·패딩", "weight": "헤비", "gen": "여성", "name": "W' 아틀라스 고어 윈드스토퍼 중기장 구스다운 점퍼", "code": "N264WDW310", "price": "620,000원", "sub": "정가 690,000원", "img": "img/N264WDW310.jpg", "merit": "GORE WINDSTOPPER 방풍 + 구스다운, 중기장으로 활동성과 보온을 함께", "sheet": "img/sheet-11.jpg", "bgx": 50, "bgy": 100}, "N264WDW320": {"cat": "down", "catLabel": "다운·패딩", "weight": "헤비", "gen": "여성", "name": "W' 아틀라스 고어 윈드스토퍼 롱기장 구스다운 점퍼", "code": "N264WDW320", "price": "720,000원", "sub": "정가 790,000원", "img": "img/N264WDW320.jpg", "merit": "GORE WINDSTOPPER 롱기장 구스다운, 한파와 바람을 한 번에 막는 프리미엄", "sheet": "img/sheet-11.jpg", "bgx": 100, "bgy": 100}, "N264WDW910": {"cat": "lightdown", "catLabel": "경량다운", "weight": "경량", "gen": "여성", "name": "W' 라이트팩 경량 후드 덕다운 점퍼", "code": "N264WDW910", "price": "229,000원", "sub": "정가 259,000원", "img": "img/N264WDW910.jpg", "merit": "파우치형 패커블 여성 라이트팩 덕다운, 가방에 쏙 들어가는 초경량", "sheet": "img/sheet-12.jpg", "bgx": 0, "bgy": 0}, "N264WFJ150": {"cat": "jacket", "catLabel": "자켓·플리스", "weight": "", "gen": "여성", "name": "W' 코스토니 후드 플리스 자켓", "code": "N264WFJ150", "price": "169,000원", "sub": "정가 189,000원", "img": "img/N264WFJ150.jpg", "merit": "여성스러운 세미 오버핏 + 폭신한 촉감, 실내외 모두 사랑받는 캠페인 주력", "sheet": "img/sheet-12.jpg", "bgx": 50, "bgy": 0}, "N264WFJ151": {"cat": "jacket", "catLabel": "자켓·플리스", "weight": "", "gen": "여성", "name": "W' 코스토니 플리스 롱기장 자켓", "code": "N264WFJ151", "price": "189,000원", "sub": "정가 219,000원", "img": "img/N264WFJ151.jpg", "merit": "엉덩이를 덮는 롱기장으로 보온력과 체형 커버를 동시에 잡은 여성용 플리스", "sheet": "img/sheet-12.jpg", "bgx": 100, "bgy": 0}, "N264WFJ155": {"cat": "jacket", "catLabel": "자켓·플리스", "weight": "", "gen": "여성", "name": "W' 코스토니 리버시블 자켓", "code": "N264WFJ155", "price": "279,000원", "sub": "정가 279,000원 · 2컬러", "img": "img/N264WFJ155.jpg", "merit": "양면 착용 코스토니 리버시블 자켓, 플리스와 변온 프린트 두 가지 스타일", "sheet": "img/sheet-12.jpg", "bgx": 0, "bgy": 50}, "N264WFJ160": {"cat": "jacket", "catLabel": "자켓·플리스", "weight": "", "gen": "여성", "name": "W' 디퍼 후드 페이크퍼 자켓", "code": "N264WFJ160", "price": "179,000원", "sub": "정가 199,000원", "img": "img/N264WFJ160.jpg", "merit": "후드에 페이크퍼 트리밍을 더한 여성 자켓, 포근함과 고급스러움이 한 번에", "sheet": "img/sheet-12.jpg", "bgx": 50, "bgy": 50}, "N264WFT040": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "여성", "name": "W' 핀테일 폴리샤 세미오버핏 후드 풀집업", "code": "N264WFT040", "price": "139,000원", "sub": "정가 159,000원", "img": "img/N264WFT040.jpg", "merit": "여유로운 세미오버핏에 부드러운 폴리샤 터치감, 여성 핀테일 셋업 상의", "sheet": "img/sheet-12.jpg", "bgx": 100, "bgy": 50}, "N264WFT050": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "여성", "name": "W' 아르켈론 더블웜 기모 우븐 후드 풀집업", "code": "N264WFT050", "price": "179,000원", "sub": "정가 199,000원", "img": "img/N264WFT050.jpg", "merit": "여성 전용 핏에 이중 기모 보온력, 아르켈론 기모 팬츠와 찰떡 셋업", "sheet": "img/sheet-12.jpg", "bgx": 0, "bgy": 100}, "N264WFT070": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "여성", "name": "W' 소재변형 후드 집업", "code": "N264WFT070", "price": "139,000원", "sub": "정가 159,000원", "img": "img/N264WFT070.jpg", "merit": "소재변형 원단의 여성 후드 집업, 가볍고 산뜻한 핏으로 레이어링에 좋아요", "sheet": "img/sheet-12.jpg", "bgx": 50, "bgy": 100}, "N264WFV150": {"cat": "jacket", "catLabel": "자켓·플리스", "weight": "", "gen": "여성", "name": "W' 코스토니 플리스 베스트", "code": "N264WFV150", "price": "129,000원", "sub": "정가 149,000원", "img": "img/N264WFV150.jpg", "merit": "여성 전용 핏의 포근한 플리스 조끼, 니트·맨투맨 위에 걸치기 좋은 데일리템", "sheet": "img/sheet-12.jpg", "bgx": 100, "bgy": 100}, "N264WHD010": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "여성", "name": "W' CP 기모 베이직핏 후디", "code": "N264WHD010", "price": "99,000원", "sub": "정가 119,000원", "img": "img/N264WHD010.jpg", "merit": "기모 안감 베이직핏 후디, 매일 입기 좋은 편안한 여성 데일리", "sheet": "img/sheet-13.jpg", "bgx": 0, "bgy": 0}, "N264WKT010": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "여성", "name": "W' 스웨터 니트 가디건", "code": "N264WKT010", "price": "139,000원", "sub": "정가 159,000원", "img": "img/N264WKT010.jpg", "merit": "스웨터처럼 포근한 니트 가디건, 겨울 이너로 손이 많이 가요", "sheet": "img/sheet-13.jpg", "bgx": 50, "bgy": 0}, "N264WKT020": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "여성", "name": "W' 부클 라운드 니트", "code": "N264WKT020", "price": "119,000원", "sub": "정가 139,000원", "img": "img/N264WKT020.jpg", "merit": "부클 조직의 포근한 라운드 니트, 부드러운 터치감의 여성 니트", "sheet": "img/sheet-13.jpg", "bgx": 100, "bgy": 0}, "N264WKT030": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "여성", "name": "W' 부클 울혼방 집업 니트", "code": "N264WKT030", "price": "149,000원", "sub": "정가 169,000원", "img": "img/N264WKT030.jpg", "merit": "울혼방 부클 니트 집업, 따뜻하고 아늑한 겨울 이너", "sheet": "img/sheet-13.jpg", "bgx": 0, "bgy": 50}, "N264WKT200": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "여성", "name": "W' 울혼방 카라넥 니트", "code": "N264WKT200", "price": "129,000원", "sub": "정가 149,000원", "img": "img/N264WKT200.jpg", "merit": "울혼방 소재 카라넥 니트, 단정하면서도 부드러운 분위기", "sheet": "img/sheet-13.jpg", "bgx": 50, "bgy": 50}, "N264WKT220": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "여성", "name": "W' 울혼방 방풍 니트 카라 집업", "code": "N264WKT220", "price": "179,000원", "sub": "정가 199,000원", "img": "img/N264WKT220.jpg", "merit": "방풍 기능을 더한 울혼방 니트 카라 집업, 야외에서도 따뜻하게", "sheet": "img/sheet-13.jpg", "bgx": 100, "bgy": 50}, "N264WPT010": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "여성", "name": "W' 레귤러핏 스트레이트 팬츠", "code": "N264WPT010", "price": "129,000원", "sub": "정가 149,000원", "img": "img/N264WPT010.jpg", "merit": "기본에 충실한 여성 스트레이트 팬츠, 기모 안감으로 겨울에도 따뜻", "sheet": "img/sheet-13.jpg", "bgx": 0, "bgy": 100}, "N264WPT020": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "여성", "name": "W' 타마린 릴렉스핏 조거 팬츠", "code": "N264WPT020", "price": "149,000원", "sub": "정가 169,000원", "img": "img/N264WPT020.jpg", "merit": "타마린 소재의 편안한 조거 팬츠, 발목을 잡아주는 릴렉스핏", "sheet": "img/sheet-13.jpg", "bgx": 50, "bgy": 100}, "N264WPT040": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "여성", "name": "W' 핀테일 폴리샤 레귤러핏 스트레이트 팬츠", "code": "N264WPT040", "price": "109,000원", "sub": "정가 129,000원", "img": "img/N264WPT040.jpg", "merit": "깔끔하게 떨어지는 여성용 스트레이트 핏, 핀테일 풀집업과 셋업 추천", "sheet": "img/sheet-13.jpg", "bgx": 100, "bgy": 100}, "N264WPT050": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "여성", "name": "W' 아르켈론 더블웜 기모 우븐 릴렉스핏 스트레이트 팬츠", "code": "N264WPT050", "price": "139,000원", "sub": "정가 159,000원", "img": "img/N264WPT050.jpg", "merit": "여유 있게 떨어지는 여성용 더블웜 기모 일자 팬츠, 풀집업과 한 벌 셋업 추천", "sheet": "img/sheet-14.jpg", "bgx": 0, "bgy": 0}, "N264WPT051": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "여성", "name": "W' 아르켈론 더블웜 기모 우븐 릴렉스핏 조거 팬츠", "code": "N264WPT051", "price": "139,000원", "sub": "정가 159,000원", "img": "img/N264WPT051.jpg", "merit": "발목을 잡아주는 따뜻한 여성용 기모 조거, 찬 바람 차단에 탁월해요", "sheet": "img/sheet-14.jpg", "bgx": 50, "bgy": 0}, "N264WPT070": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "여성", "name": "W' 소재변형 레귤러핏 부츠컷 팬츠", "code": "N264WPT070", "price": "109,000원", "sub": "정가 129,000원", "img": "img/N264WPT070.jpg", "merit": "다리를 길어 보이게 하는 부츠컷 핏, 탄력 있는 소재변형 겨울 팬츠", "sheet": "img/sheet-14.jpg", "bgx": 100, "bgy": 0}, "N264WPT071": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "여성", "name": "W' 소재변형 레귤러핏 스트레이트 팬츠", "code": "N264WPT071", "price": "109,000원", "sub": "정가 129,000원", "img": "img/N264WPT071.jpg", "merit": "탄력 있는 소재변형 원단의 스트레이트 팬츠, 편하게 떨어지는 데일리핏", "sheet": "img/sheet-14.jpg", "bgx": 0, "bgy": 50}, "N264WPT080": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "여성", "name": "W' 와이드핏 팬츠", "code": "N264WPT080", "price": "159,000원", "sub": "정가 179,000원", "img": "img/N264WPT080.jpg", "merit": "여유로운 와이드핏 팬츠, 긴 기장으로 스타일리시한 여성 팬츠", "sheet": "img/sheet-14.jpg", "bgx": 50, "bgy": 50}, "N264WPT120": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "여성", "name": "W' 코듀로이 릴렉스핏 스트레이트 팬츠", "code": "N264WPT120", "price": "129,000원", "sub": "정가 149,000원", "img": "img/N264WPT120.jpg", "merit": "코듀로이 원단의 따뜻한 스트레이트 팬츠, 겨울 감성 데일리핏", "sheet": "img/sheet-14.jpg", "bgx": 100, "bgy": 50}, "N264WPT160": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "여성", "name": "W' 시로 릴렉스핏 조거 팬츠", "code": "N264WPT160", "price": "99,000원", "sub": "정가 119,000원", "img": "img/N264WPT160.jpg", "merit": "시로 플리스 소재의 포근한 조거 팬츠, 시로 하프 집업과 셋업으로", "sheet": "img/sheet-14.jpg", "bgx": 0, "bgy": 100}, "N264WPT210": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "여성", "name": "W' 고신축 브러쉬 슬림핏 스트레이트 팬츠", "code": "N264WPT210", "price": "149,000원", "sub": "정가 169,000원", "img": "img/N264WPT210.jpg", "merit": "고신축 브러쉬 안감으로 따뜻하고 슬림한 여성 스트레이트 팬츠", "sheet": "img/sheet-14.jpg", "bgx": 50, "bgy": 100}, "N264WPT240": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "여성", "name": "W' 고신축 브러쉬 세미레귤러핏 부츠컷 팬츠", "code": "N264WPT240", "price": "149,000원", "sub": "정가 169,000원", "img": "img/N264WPT240.jpg", "merit": "고신축 브러쉬 소재의 부츠컷 팬츠, 따뜻하면서 다리가 길어 보여요", "sheet": "img/sheet-14.jpg", "bgx": 100, "bgy": 100}, "N264WSK160": {"cat": "pants", "catLabel": "팬츠", "weight": "", "gen": "여성", "name": "W' 시로 스커트", "code": "N264WSK160", "price": "89,000원", "sub": "정가 99,000원", "img": "img/N264WSK160.jpg", "merit": "시로 플리스 소재의 포근한 스커트, 시로 하프 집업·조거와 셋업 스타일", "sheet": "img/sheet-15.jpg", "bgx": 0, "bgy": 0}, "N264WSW071": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "여성", "name": "W' 소재변형 하프집 맨투맨", "code": "N264WSW071", "price": "109,000원", "sub": "정가 129,000원", "img": "img/N264WSW071.jpg", "merit": "탄력 있는 소재변형 원단의 하프집 맨투맨, 편안한 데일리 상의", "sheet": "img/sheet-15.jpg", "bgx": 50, "bgy": 0}, "N264WSW160": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "여성", "name": "W' 시로 하프 집업", "code": "N264WSW160", "price": "89,000원", "sub": "정가 109,000원", "img": "img/N264WSW160.jpg", "merit": "가볍고 포근한 시로 플리스 하프 집업, 단독·이너 모두 좋아요", "sheet": "img/sheet-15.jpg", "bgx": 100, "bgy": 0}, "N264WTS210": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "여성", "name": "W' 하프넥 브러쉬 긴팔 티셔츠", "code": "N264WTS210", "price": "89,000원", "sub": "정가 99,000원", "img": "img/N264WTS210.jpg", "merit": "브러쉬 안감의 하프넥 긴팔 티셔츠, 목을 따뜻하게 감싸는 이너", "sheet": "img/sheet-15.jpg", "bgx": 0, "bgy": 50}, "N264WTS220": {"cat": "top", "catLabel": "티셔츠·집업", "weight": "", "gen": "여성", "name": "W' 하이넥 반집업 티셔츠", "code": "N264WTS220", "price": "89,000원", "sub": "정가 109,000원", "img": "img/N264WTS220.jpg", "merit": "하이넥 반집업 디자인의 긴팔 티셔츠, 목을 올려 입어 보온성 업", "sheet": "img/sheet-15.jpg", "bgx": 50, "bgy": 50}};
+
+/* ---------- 상품 오버라이드 (품번별 개별 키 sc_ov_<CODE>) ---------- */
+const OV_PREFIX = 'sc_ov_';
+const OV_FIELDS = ['name','price','sub','merit'];
+function readOverride(code){
+  const base = DB[code];
+  if (!base) return null;
+  const raw = safeGet(OV_PREFIX + code);
+  if (!raw) return null;
+  try {
+    const o = JSON.parse(raw);
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+    const clean = {};
+    OV_FIELDS.forEach(f => {
+      if (typeof o[f] === 'string' && o[f] !== base[f]) clean[f] = o[f];
+    });
+    return Object.keys(clean).length ? clean : null;
+  } catch (e) { return null; }
+}
+function getItemData(code){
+  const base = DB[code];
+  if (!base) return null;
+  const ov = readOverride(code);
+  return ov ? Object.assign({}, base, ov) : Object.assign({}, base);
+}
+function hasOverride(code){ return !!readOverride(code); }
+function saveOverrideField(code, field, value){
+  if (!DB[code] || !OV_FIELDS.includes(field)) return false;
+  const cur = readOverride(code) || {};
+  if (value === DB[code][field]) delete cur[field];
+  else cur[field] = value;
+  if (Object.keys(cur).length) safeSet(OV_PREFIX + code, JSON.stringify(cur));
+  else safeRemove(OV_PREFIX + code);
+  return Object.keys(cur).length > 0;
+}
+function clearOverride(code){ safeRemove(OV_PREFIX + code); }
+
+function row(role, code, subItem){
+  return {...(getItemData(code) || {}), role, subItem:!!subItem};
+}
+
+/* ---------- 추천 로직 (메인 추천 + 2순위 + 3순위 + 추천코디 + 추천방한화) ---------- */
+function pickBoot(g, use, age){
+  if (use === 'cold' || use === 'out') return 'N264UWT030';
+  if (use === 'commute') return age === '50' ? 'N264UWT070' : 'N264UWT010';
+  if (use === 'trip') return 'N264UWT060';
+  return age === '10' ? 'N264UWT050' : 'N264UWT020';
+}
+
+function pickDown(g, age, use, weight){
+  const W = g === 'w';
+  let w = weight;
+  if (w === 'any' || !w) {
+    if (use === 'cold') w = 'heavy';
+    else if (use === 'trip') w = 'light';
+    else w = 'mid';
+  }
+  const bootRow = row('추천 방한화', pickBoot(g, use, age), true);
+
+  if (w === 'heavy') {
+    let main, second, third, coord;
+    if (use === 'out') {
+      main = W ? 'N264WDW310' : 'N264UDW330';
+      second = W ? 'N264WDW320' : 'N264UDW152';
+      third = W ? 'N264WDW150' : 'N264UDW162';
+      coord = W ? 'N264WPT050' : 'N264MPT510';
+      return {
+        copy:'고어 윈드스토퍼 방풍 원단에 구스다운, 거친 야외 활동까지 든든한 헤비 라인이에요.',
+        items:[row('메인 추천', main), row('2순위 추천', second), row('3순위 추천', third), row('추천 코디', coord, true), bootRow]
+      };
+    }
+    if (age === '50') {
+      main = W ? 'N264WDW160' : 'N264UDW160';
+      second = W ? 'N264WDW150' : 'N264MDW260';
+      third = W ? 'N264WDW153' : 'N264UDW152';
+    } else if (age === '10') {
+      main = W ? 'N264WDW162' : 'N264UDW162';
+      second = W ? 'N264WDW160' : 'N264UDW160';
+      third = W ? 'N264WDW153' : 'N264MDW500';
+    } else {
+      main = W ? 'N264WDW160' : 'N264UDW160';
+      second = W ? 'N264WDW153' : 'N264UDW152';
+      third = W ? 'N264WDW150' : 'N264MDW520';
+    }
+    coord = W ? (age === '10' ? 'N264WKT010' : 'N264WPT120') : (age === '50' ? 'N264MPT040' : 'N264UPT070');
+    return {
+      copy:'영하권 한파에는 무릎까지 덮는 롱기장 구스다운으로 찬 바람을 한 번에 막는 게 가장 든든합니다.',
+      items:[row('메인 추천', main), row('2순위 추천', second), row('3순위 추천', third), row('추천 코디', coord, true), bootRow]
+    };
+  }
+
+  if (w === 'light') {
+    let main, second, third, coord;
+    if (W && use === 'trip') {
+      main = 'N264WDW154'; second = 'N264WDW260'; third = 'N264WDW010'; coord = 'N264WPT160';
+    } else if (use === 'trip' || use === 'any') {
+      main = W ? 'N264WDW154' : 'N264UDW154';
+      second = W ? 'N264WDW010' : 'N264UDW010';
+      third = W ? 'N264WDV041' : 'N264UDW210';
+      coord = W ? 'N264WPT160' : 'N264UPT060';
+    } else if (W) {
+      if (age === '50') {
+        main = 'N264WDW020'; second = 'N264WDV020'; third = 'N264WDW021'; coord = 'N264WPT010';
+      } else if (age === '10') {
+        main = 'N264WDW025'; second = 'N264WDW154'; third = 'N264WDW020'; coord = 'N264WSK160';
+      } else if (use === 'commute') {
+        main = 'N264WDW020'; second = 'N264WDW010'; third = 'N264WDV041'; coord = 'N264WPT040';
+      } else {
+        main = 'N264WDW154'; second = 'N264WDW010'; third = 'N264WDV020'; coord = 'N264WPT050';
+      }
+    } else {
+      if (age === '10') {
+        main = 'N264UDW024'; second = 'N264UDW154'; third = 'N264UDW641'; coord = 'N264UPT060';
+      } else if (age === '50') {
+        main = 'N264UDW020'; second = 'N264UDW022'; third = 'N264UDV020'; coord = 'N264MPT040';
+      } else if (use === 'commute') {
+        main = 'N264UDW022'; second = 'N264UDW020'; third = 'N264UDW010'; coord = 'N264UPT040';
+      } else {
+        main = 'N264UDW154'; second = 'N264UDW022'; third = 'N264UDW020'; coord = 'N264UPT050';
+      }
+    }
+    return {
+      copy:'가볍게 걸치기 좋아 실내외 이동이 잦은 날부터 여행까지 가장 손이 많이 가는 경량 라인이에요.',
+      items:[row('메인 추천', main), row('2순위 추천', second), row('3순위 추천', third), row('추천 코디', coord, true), bootRow]
+    };
+  }
+
+  // mid
+  let main, second, third, coord;
+  if (use === 'out') {
+    main = W ? 'N264WDW131' : 'N264UDW250';
+    second = W ? 'N264WDW170' : 'N264UDW180';
+    third = W ? 'N264WDW130' : 'N264UDW140';
+    coord = W ? 'N264WFT050' : 'N264UFT050';
+  } else if (W) {
+    if (age === '10') {
+      main = 'N264WDW130'; second = 'N264WDW121'; third = 'N264WDW070'; coord = 'N264WKT010';
+    } else if (age === '50') {
+      main = 'N264WDW151'; second = 'N264WDW152'; third = 'N264WDW180'; coord = 'N264WKT200';
+    } else if (use === 'commute') {
+      main = 'N264WDW121'; second = 'N264WDW151'; third = 'N264WDW240'; coord = 'N264WKT220';
+    } else if (use === 'trip') {
+      main = 'N264WDW152'; second = 'N264WDW151'; third = 'N264WDW070'; coord = 'N264WPT050';
+    } else {
+      main = 'N264WDW152'; second = 'N264WDW151'; third = 'N264WDW170'; coord = 'N264WPT120';
+    }
+  } else {
+    if (age === '10') {
+      main = 'N264UDW140'; second = 'N264UDW121'; third = 'N264UDW180'; coord = 'N264USH070';
+    } else if (age === '50') {
+      main = 'N264UDW151'; second = 'N264UDW150'; third = 'N264MPD510'; coord = 'N264MPT040';
+    } else if (use === 'commute') {
+      main = 'N264UDW121'; second = 'N264UDW151'; third = 'N264MPD500'; coord = 'N264UPT070';
+    } else if (use === 'trip') {
+      main = 'N264UDW150'; second = 'N264UDW121'; third = 'N264UDW230'; coord = 'N264UPT070';
+    } else {
+      main = 'N264UDW150'; second = 'N264UDW151'; third = 'N264UDW230'; coord = 'N264UPT070';
+    }
+  }
+  return {
+    copy:'두껍고 둔하지 않으면서 보온력이 탄탄해 매일 입기 가장 무난한 중량 다운입니다.',
+    items:[row('메인 추천', main), row('2순위 추천', second), row('3순위 추천', third), row('추천 코디', coord, true), bootRow]
+  };
+}
+
+function pick(g, age, use, cat, weight){
+  const W = g === 'w';
+
+  if (cat === 'down') return pickDown(g, age, use, weight);
+  if (cat === 'lightdown') return pickDown(g, age, use, 'light');
+
+  if (cat === 'jacket') {
+    let main, second, third, coord;
+    if (use === 'out') {
+      main = W ? 'N264WFJ160' : 'N264MFJ500';
+      second = W ? 'N264WFJ155' : 'N264UFJ155';
+      third = W ? 'N264WFJ151' : 'N264MHD500';
+      coord = W ? 'N264WPT050' : 'N264UPT050';
+    } else if (use === 'cold') {
+      main = W ? 'N264WFJ155' : 'N264UJP330';
+      second = W ? 'N264WFJ160' : 'N264MFJ500';
+      third = W ? 'N264WFJ151' : 'N264MFT310';
+      coord = W ? 'N264WPT120' : 'N264MPT520';
+    } else if (!W && use === 'trip') {
+      main = 'N264USH070'; second = 'N264MHD500'; third = 'N264MVT350'; coord = 'N264UPT070';
+    } else if (!W && use === 'commute') {
+      main = 'N264UFJ150'; second = 'N264MKT320'; third = 'N264UFV150'; coord = 'N264UPT040';
+    } else if (W) {
+      if (age === '50') {
+        main = 'N264WFJ150'; second = 'N264WFJ151'; third = 'N264WFV150'; coord = 'N264WPT010';
+      } else if (age === '10') {
+        main = 'N264WFJ151'; second = 'N264WFJ150'; third = 'N264WFV150'; coord = 'N264WSK160';
+      } else if (use === 'commute') {
+        main = 'N264WFJ150'; second = 'N264WKT010'; third = 'N264WFV150'; coord = 'N264WPT040';
+      } else {
+        main = 'N264WFJ150'; second = 'N264WKT010'; third = 'N264WFJ160'; coord = 'N264WPT120';
+      }
+    } else {
+      if (age === '50') {
+        main = 'N264UFJ150'; second = 'N264UFJ151'; third = 'N264UFV150'; coord = 'N264MPT040';
+      } else if (age === '10') {
+        main = 'N264UFJ160'; second = 'N264UFJ161'; third = 'N264UFJ152'; coord = 'N264UPT060';
+      } else {
+        main = 'N264UFJ150'; second = 'N264UFJ151'; third = 'N264MSH350'; coord = 'N264UPT070';
+      }
+    }
+    return {
+      copy:'바람을 잘 막아주면서 움직임이 편한 플리스·자켓 라인업이에요.',
+      items:[row('메인 추천', main), row('2순위 추천', second), row('3순위 추천', third), row('추천 코디', coord, true)]
+    };
+  }
+
+  if (cat === 'top') {
+    let main, second, third, coord;
+    if (use === 'cold' || use === 'out') {
+      main = W ? 'N264WFT050' : 'N264UFT050';
+      second = W ? 'N264WKT220' : 'N264MKT310';
+      third = W ? 'N264WFT070' : 'N264USW642';
+      coord = W ? 'N264WPT050' : 'N264UPT050';
+    } else if (W) {
+      if (age === '50') {
+        main = 'N264WKT200'; second = 'N264WTS210'; third = 'N264WKT030'; coord = 'N264WPT010';
+      } else if (age === '10') {
+        main = 'N264WSW071'; second = 'N264WHD010'; third = 'N264WTS220'; coord = 'N264WPT020';
+      } else if (use === 'commute') {
+        main = 'N264WKT010'; second = 'N264WFT040'; third = 'N264WSW160'; coord = 'N264WPT040';
+      } else {
+        main = 'N264WFT040'; second = 'N264WKT010'; third = 'N264WKT020'; coord = 'N264WPT040';
+      }
+    } else {
+      if (age === '50') {
+        main = 'N264USW180'; second = 'N264USW020'; third = 'N264MSW500'; coord = 'N264MPT040';
+      } else if (age === '10') {
+        main = 'N264UHD030'; second = 'N264UHD632'; third = 'N264USW030'; coord = 'N264UPT060';
+      } else if (use === 'trip') {
+        main = 'N264UFT040'; second = 'N264USW631'; third = 'N264UKT020'; coord = 'N264UPT040';
+      } else if (use === 'commute') {
+        main = 'N264USW050'; second = 'N264UFT040'; third = 'N264USW060'; coord = 'N264UPT040';
+      } else {
+        main = 'N264UFT040'; second = 'N264USW630'; third = 'N264UKT020'; coord = 'N264UPT040';
+      }
+    }
+    return {
+      copy:'이중 기모 우븐과 기모·플리스 소재로 한겨울 보온력을 확실히 챙긴 상의들이에요.',
+      items:[row('메인 추천', main), row('2순위 추천', second), row('3순위 추천', third), row('추천 코디', coord, true)]
+    };
+  }
+
+  if (cat === 'pants') {
+    let main, second, third, coord;
+    if (use === 'cold' || use === 'out') {
+      main = W ? 'N264WPT050' : 'N264UPT050';
+      second = W ? 'N264WPT051' : 'N264UPT051';
+      third = W ? 'N264WPT240' : 'N264MPT520';
+      coord = W ? 'N264WFT050' : 'N264UFT050';
+    } else if (W) {
+      if (age === '50') {
+        main = 'N264WPT010'; second = 'N264WPT050'; third = 'N264WPT120'; coord = 'N264WKT200';
+      } else if (age === '10') {
+        main = 'N264WPT020'; second = 'N264WPT070'; third = 'N264WSK160'; coord = 'N264WFT040';
+      } else if (use === 'commute') {
+        main = 'N264WPT210'; second = 'N264WPT071'; third = 'N264WPT160'; coord = 'N264WFT040';
+      } else {
+        main = 'N264WPT040'; second = 'N264WPT120'; third = 'N264WPT080'; coord = 'N264WFT040';
+      }
+    } else {
+      if (age === '50') {
+        main = 'N264MPT040'; second = 'N264MPT010'; third = 'N264MPT220'; coord = 'N264USW180';
+      } else if (age === '10') {
+        main = 'N264MPT020'; second = 'N264MPT030'; third = 'N264UPT634'; coord = 'N264UHD030';
+      } else if (use === 'commute') {
+        main = 'N264MPT210'; second = 'N264MPT010'; third = 'N264MPT040'; coord = 'N264UFT040';
+      } else {
+        main = 'N264UPT040'; second = 'N264UPT070'; third = 'N264UPT060'; coord = 'N264UFT040';
+      }
+    }
+    return {
+      copy:'따뜻한 기모 팬츠부터 후드 풀집업과 한 벌로 입는 핀테일·아르켈론 셋업 팬츠까지 고루 담았어요.',
+      items:[row('메인 추천', main), row('2순위 추천', second), row('3순위 추천', third), row('추천 코디', coord, true)]
+    };
+  }
+
+  if (cat === 'shoes') {
+    let main, second, third, coord;
+    if (use === 'cold' || use === 'out') {
+      main = 'N264UWT030'; second = 'N264UWT070'; third = 'N264UWT020';
+      coord = W ? 'N264WDW160' : 'N264UDW160';
+    } else if (W) {
+      main = 'N264UWT020'; second = 'N264UWT060';
+      third = age === '10' ? 'N264UWT050' : 'N264UWT040';
+      coord = 'N264WFJ150';
+    } else {
+      main = age === '50' ? 'N264UWT070' : 'N264UWT010';
+      second = 'N264UWT020';
+      third = age === '10' ? 'N264UWT050' : 'N264UWT040';
+      coord = age === '10' ? 'N264UPT060' : 'N264UPT070';
+    }
+    return {
+      copy:'가볍고 신고 벗기 편해 출퇴근·여행·일상 어디에나 잘 신어지는 26FW 방한화예요.',
+      items:[row('메인 추천', main), row('2순위 추천', second), row('3순위 추천', third), row('추천 코디', coord, true)]
+    };
+  }
+
+  // cat === 'any'
+  if (use === 'cold') return pickDown(g, age, 'cold', 'heavy');
+  if (use === 'trip') return pickDown(g, age, 'trip', 'light');
+  if (use === 'out')  return pickDown(g, age, 'out', 'mid');
+  if (use === 'commute') return pickDown(g, age, 'commute', 'light');
+
+  return {
+    copy:'가장 많이 찾으시는 26FW 매장 베스트셀러 조합으로 먼저 골라드렸어요.',
+    items:[
+      row('메인 추천', W ? 'N264WDW152' : 'N264UDW150'),
+      row('2순위 추천', W ? 'N264WDW160' : 'N264UDW160'),
+      row('3순위 추천', W ? 'N264WFJ150' : 'N264UFJ150'),
+      row('추천 코디', W ? 'N264WPT120' : 'N264UPT070', true),
+      row('추천 방한화', 'N264UWT030', true)
+    ]
+  };
+}
+
+/* ---------- 화면 ---------- */
+const main = document.getElementById('main');
+const stepsEl = document.getElementById('steps');
+const adminBtn = document.getElementById('adminBtn');
+
+adminBtn.addEventListener('click', ()=>{
+  if (STATE.admin) {
+    STATE.admin = false;
+    render();
+  } else {
+    openLock('admin');
+  }
+});
+
+/* ---------- 고객 화면 90초 무입력 → 대기 화면 ---------- */
+const IDLE_MS = 90000;
+let idleTimer = null;
+function clearIdle(){
+  if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
+}
+function armIdle(){
+  clearIdle();
+  if (!unlocked || STATE.admin || STATE.step === -1) return;
+  idleTimer = setTimeout(()=>{
+    if (!unlocked || STATE.admin || STATE.step === -1) return;
+    if (document.body.classList.contains('locked')) return;
+    goStandby();
+  }, IDLE_MS);
+}
+function noteActivity(){
+  if (!unlocked || STATE.admin || STATE.step === -1) return;
+  if (document.body.classList.contains('locked')) return;
+  armIdle();
+}
+['pointerdown','keydown','input'].forEach(ev => {
+  document.addEventListener(ev, noteActivity, {capture:true});
+});
+function goStandby(){
+  clearIdle();
+  STATE.admin = false;
+  STATE.gender = STATE.age = STATE.use = STATE.cat = STATE.weight = null;
+  STATE.collab = false; STATE.collabGen = 'all';
+  STATE.step = -1;
+  render();
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+function startFromStandby(){
+  STATE.gender = STATE.age = STATE.use = STATE.cat = STATE.weight = null;
+  STATE.collab = false; STATE.collabGen = 'all';
+  STATE.step = 0;
+  render();
+}
+
+function renderDots(total, activeIdx){
+  let html = '';
+  for(let i=0;i<total;i++){
+    html += `<span class="${i<=activeIdx?'on':''}"></span>`;
+  }
+  stepsEl.innerHTML = html;
+}
+
+function render(){
+  if (!unlocked) return;
+  adminBtn.classList.toggle('active', STATE.admin);
+  adminBtn.textContent = STATE.admin ? '고객 화면' : '관리자';
+
+  if (STATE.admin) {
+    main.classList.add('top');
+    main.classList.remove('sb-main');
+    stepsEl.innerHTML = '';
+    clearIdle();
+    return renderAdmin();
+  }
+  main.classList.remove('top');
+
+  if (STATE.step === -1) {
+    main.classList.add('sb-main');
+    stepsEl.innerHTML = '';
+    clearIdle();
+    return renderStandby();
+  }
+  main.classList.remove('sb-main');
+  armIdle();
+
+  if (STATE.collab) return renderCollab();
+
+  const isDown = STATE.cat === 'down';
+  const totalSteps = isDown ? 5 : 4;
+  if (STATE.step === 0) return renderStep('성별을 알려주세요', '잘 맞지 않아도 언제든 무관을 누르셔도 돼요.', GENDER, 'gender', 0, totalSteps);
+  if (STATE.step === 1) return renderStep('연령대를 골라주세요', '', AGE, 'age', 1, totalSteps);
+  if (STATE.step === 2) return renderStep('어떤 종류를 찾으시나요?', '다운·패딩을 고르시면 두께도 선택할 수 있어요.', CAT, 'cat', 2, totalSteps);
+  if (STATE.step === 3 && isDown) return renderStep('어느 정도 두께가 좋으신가요?', '', WEIGHT, 'weight', 3, 5);
+  if (STATE.step === 4) return renderStep('어떻게 입으실 건가요?', '주 용도에 맞춰 최종 조합을 골라드릴게요.', USE, 'use', isDown ? 4 : 3, totalSteps);
+  return renderResult();
+}
+
+/* ---------- 매장 태블릿 대기 화면 ---------- */
+const SHOWCASE_CODES = ['N264UDW160','N264UDW150','N264UFJ150','N264UWT030'];
+
+function renderStandby(){
+  const mode = STANDBY_MODES.includes(STATE.standbyMode) ? STATE.standbyMode : '2';
+  const total = Object.keys(DB).length;
+  let html = '';
+  if (mode === '1') {
+    html = `
+      <section class="sb sb1" aria-label="NG 스타일 큐레이션 시작">
+        <span class="sb1-badge">26FW ${total}종</span>
+        <h2 class="sb1-title">내게 딱 맞는 겨울 룩, 10초 만에 찾기</h2>
+        <p class="sb1-sub">성별과 연령대, 원하는 옷 종류만 골라 주세요. 지금 매장에 있는 인기 26FW 아이템으로 딱 맞는 겨울 코디를 추천해 드려요.</p>
+        <button type="button" class="sb-cta sb1-cta" data-sb-start>터치해서 시작하기 →</button>
+      </section>`;
+  } else if (mode === '3') {
+    html = `
+      <section class="sb sb3" aria-label="NG 스타일 큐레이션 시작">
+        <h2 class="sb3-title">부담 없이 눌러보는 나만의 겨울 코디</h2>
+        <p class="sb3-sub">복잡한 입력 없이 세 단계면 충분해요.</p>
+        <div class="sb3-steps">
+          <div class="sb3-step"><span class="step-no">STEP 01</span><b>성별·연령대</b></div>
+          <span class="sb3-arrow" aria-hidden="true">→</span>
+          <div class="sb3-step"><span class="step-no">STEP 02</span><b>원하는 옷 종류</b></div>
+          <span class="sb3-arrow" aria-hidden="true">→</span>
+          <div class="sb3-step"><span class="step-no">STEP 03</span><b>입을 상황 선택</b></div>
+        </div>
+        <button type="button" class="sb-cta sb3-cta" data-sb-start>지금 바로 골라보기 →</button>
+      </section>`;
+  } else {
+    const cards = SHOWCASE_CODES.map(code => {
+      const it = getItemData(code);
+      if (!it) return '';
+      return `
+        <div class="sb-card">
+          <div class="thumb" role="img" aria-label="${esc(it.name)}" style="background-image:url('${it.sheet}');background-size:300% 300%;background-position:${it.bgx}% ${it.bgy}%"></div>
+          <p class="sb-card-name">${esc(it.name)}</p>
+          <div class="sb-card-foot">
+            <span class="sb-card-code">${esc(it.code)}</span>
+            <span class="sb-card-price">${esc(it.price)}</span>
+          </div>
+        </div>`;
+    }).join('');
+    html = `
+      <section class="sb sb2" aria-label="NG 스타일 큐레이션 시작">
+        <div class="sb2-left">
+          <p class="sb2-kicker">26FW BEST CURATION</p>
+          <h2 class="sb2-title">어떤 겨울 옷이 어울릴지 고민된다면</h2>
+          <p class="sb2-sub">딱 4번만 터치해 보세요. 지금 매장에 있는 인기 신상품 조합을 골라드려요.</p>
+          <button type="button" class="sb-cta sb2-cta" data-sb-start>스타일 찾기 시작 →</button>
+        </div>
+        <div class="sb2-right">
+          <div class="sb2-grid">${cards}</div>
+        </div>
+      </section>`;
+  }
+  main.innerHTML = html;
+  main.querySelectorAll('[data-sb-start]').forEach(b => b.addEventListener('click', startFromStandby));
+}
+
+function renderStep(title, hint, opts, key, dotIdx, totalSteps){
+  renderDots(totalSteps, dotIdx);
+  const gridCls = opts.length === 3 ? ' three' : opts.length === 4 ? ' four' : '';
+  main.innerHTML = `
+    <h1 class="q">${title}</h1>
+    ${hint ? `<p class="hint">${hint}</p>` : '<div style="height:18px"></div>'}
+    <div class="opts${gridCls}">
+      ${opts.map(o=>`
+        <button class="opt${o.any?' any':''}${o.span?' span-full':''}" data-v="${o.v}">
+          ${o.label}${o.sub?`<small>${o.sub}</small>`:''}
+        </button>`).join('')}
+    </div>
+    ${(key === 'use' && (STATE.cat === 'top' || STATE.cat === 'pants')) ? `
+      <button type="button" class="event-cta" id="eventCollab">
+        <span class="event-tag">이벤트</span>
+        <span class="event-body"><b>국유청 × NG 콜라보 라인</b><small>단청 · 민화 · 나전칠기 한정 컬렉션 한눈에 보기</small></span>
+        <span class="event-arrow" aria-hidden="true">→</span>
+      </button>` : ''}
+    ${STATE.step>0?'<button class="back" id="back">← 이전</button>':''}
+  `;
+  main.querySelectorAll('.opt').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const v = b.dataset.v;
+      STATE.collab = false;
+      STATE[key] = v;
+      if (key === 'cat') {
+        if (v !== 'down') {
+          STATE.weight = null;
+          STATE.step = 4; // 용도로 이동
+        } else {
+          STATE.step = 3; // 두께로 이동
+        }
+      } else {
+        STATE.step = STATE.step + 1;
+      }
+      render();
+    });
+  });
+  const back = document.getElementById('back');
+  if (back) back.addEventListener('click', ()=>{
+    if (STATE.step === 4 && STATE.cat !== 'down') {
+      STATE.step = 2; // 용도 -> 복종
+    } else {
+      STATE.step = STATE.step - 1;
+    }
+    render();
+  });
+  const evBtn = document.getElementById('eventCollab');
+  if (evBtn) evBtn.addEventListener('click', ()=>{
+    STATE.collab = true;
+    STATE.collabGen = 'all';
+    render();
+  });
+}
+
+/* ---------- 이벤트: 국유청 × NG 콜라보 라인 ---------- */
+function isCollabBase(base){
+  if (!base) return false;
+  const blob = [base.code, base.name, base.merit, base.sub].join(' ');
+  return /국유청|국가유산|KHS/i.test(blob);
+}
+function getCollabItems(){
+  return Object.keys(DB).filter(code => isCollabBase(DB[code])).map(code => getItemData(code));
+}
+const COLLAB_GENDERS = [
+  {v:'all', label:'전체 모아보기'},
+  {v:'남성', label:'남성'},
+  {v:'여성', label:'여성'},
+  {v:'남녀공용', label:'남녀공용'}
+];
+function collabMatchesGen(it, v){
+  if (v === 'all') return true;
+  if (v === '남녀공용') return it.gen === '남녀공용';
+  return it.gen === v || it.gen === '남녀공용';
+}
+function renderCollab(){
+  const totalSteps = STATE.cat === 'down' ? 5 : 4;
+  renderDots(totalSteps, totalSteps - 1);
+  const all = getCollabItems();
+  const gen = COLLAB_GENDERS.some(g => g.v === STATE.collabGen) ? STATE.collabGen : 'all';
+  const items = all.filter(it => collabMatchesGen(it, gen));
+
+  main.innerHTML = `
+    <div class="collab-head">
+      <h1 class="q">국유청 × NG 콜라보 라인</h1>
+      <p class="hint">국가유산청의 단청·민화·나전칠기에서 영감을 받은 한정 컬렉션 ${all.length}종을 모아봤어요.</p>
+    </div>
+    <div class="tabs collab-filter" id="collabFilter">
+      ${COLLAB_GENDERS.map(g => {
+        const n = all.filter(it => collabMatchesGen(it, g.v)).length;
+        return `<button type="button" class="tab${gen===g.v?' on':''}" data-g="${g.v}">${g.label} (${n})</button>`;
+      }).join('')}
+    </div>
+    <div class="items collab-grid">
+      ${items.length ? items.map(it => `
+        <div class="item collab-card">
+          <div class="thumb" role="img" aria-label="${esc(it.name)}" style="background-image:url('${it.sheet}');background-size:300% 300%;background-position:${it.bgx}% ${it.bgy}%"></div>
+          <div class="meta">
+            <div class="role">${esc(it.catLabel)}</div>
+            <p class="nm">${esc(it.name)}</p>
+            <div class="cd">${esc(it.code)}</div>
+            ${it.merit?`<p class="merit">${esc(it.merit)}</p>`:''}
+          </div>
+          <div class="pr"><b>${esc(it.price)}</b>${it.sub?`<small>${esc(it.sub)}</small>`:''}</div>
+        </div>`).join('') : '<p class="hint">해당 조건의 콜라보 상품이 없습니다.</p>'}
+    </div>
+    <div class="foot">
+      <div class="foot-btns">
+        <button class="again" id="collabBack">← 용도 선택으로</button>
+        <button class="home" id="collabHome">처음으로</button>
+      </div>
+      <p class="note">마음에 드시면 직원에게 보여 주세요.</p>
+    </div>
+  `;
+
+  main.querySelectorAll('#collabFilter .tab').forEach(b => {
+    b.addEventListener('click', () => {
+      STATE.collabGen = b.dataset.g;
+      renderCollab();
+    });
+  });
+  const back = document.getElementById('collabBack');
+  if (back) back.addEventListener('click', () => {
+    STATE.collab = false;
+    render();
+  });
+  const home = document.getElementById('collabHome');
+  if (home) home.addEventListener('click', goStandby);
+}
+
+function renderResult(){
+  const totalSteps = STATE.cat === 'down' ? 5 : 4;
+  renderDots(totalSteps, totalSteps - 1);
+
+  const r = pick(STATE.gender, STATE.age, STATE.use, STATE.cat, STATE.weight || 'any');
+  const tags = [
+    GENDER.find(x=>x.v===STATE.gender).label,
+    AGE.find(x=>x.v===STATE.age).label,
+    CAT.find(x=>x.v===STATE.cat).label
+  ];
+  if (STATE.cat === 'down' && STATE.weight) {
+    tags.push(WEIGHT.find(x=>x.v===STATE.weight).label);
+  }
+  tags.push(USE.find(x=>x.v===STATE.use).label);
+
+  main.innerHTML = `
+    <h1 class="q">이 조합을 추천드려요</h1>
+    <ul class="picked">
+      ${tags.map(t=>`<li>${t}</li>`).join('')}
+    </ul>
+    <p class="copy">${esc(r.copy)}</p>
+    <div class="items">
+      ${r.items.map(it=>`
+        <div class="item${it.subItem?' sub-item':''}">
+          <div class="thumb" role="img" aria-label="${esc(it.name)}" style="background-image:url('${it.sheet}');background-size:300% 300%;background-position:${it.bgx}% ${it.bgy}%"></div>
+          <div class="meta">
+            <div class="role">${esc(it.role)}</div>
+            <p class="nm">${esc(it.name)}</p>
+            ${it.code?`<div class="cd">${esc(it.code)}</div>`:''}
+            ${it.merit?`<p class="merit">${esc(it.merit)}</p>`:''}
+          </div>
+          ${it.price?`<div class="pr"><b>${esc(it.price)}</b>${it.sub?`<small>${esc(it.sub)}</small>`:''}</div>`:''}
+        </div>`).join('')}
+    </div>
+    <div class="foot">
+      <div class="foot-btns">
+        <button class="again" id="again">다시 고르기</button>
+        <button class="home" id="home">처음으로</button>
+      </div>
+      <p class="note">마음에 드시면 직원에게 보여 주세요.</p>
+    </div>
+  `;
+  document.getElementById('again').addEventListener('click', ()=>{
+    STATE.step = 0; STATE.gender = STATE.age = STATE.use = STATE.cat = STATE.weight = null; STATE.collab = false; STATE.collabGen = 'all'; render();
+  });
+  document.getElementById('home').addEventListener('click', goStandby);
+}
+
+/* ---------- 관리자: 상품 목록 / 엑셀 표 편집 ---------- */
+const ADM_CATS = [
+  {v:'all', label:'전체'},
+  {v:'down', label:'다운·패딩'},
+  {v:'lightdown', label:'경량다운'},
+  {v:'jacket', label:'자켓·플리스'},
+  {v:'top', label:'티셔츠·집업'},
+  {v:'pants', label:'팬츠'},
+  {v:'shoes', label:'방한화'}
+];
+
+function allItems(){
+  return Object.keys(DB).map(code => getItemData(code));
+}
+
+function filteredAdminItems(){
+  const q = (STATE.admQuery || '').trim().toLowerCase();
+  return allItems().filter(it => {
+    if (STATE.admCat !== 'all' && it.cat !== STATE.admCat) return false;
+    if (!q) return true;
+    return it.code.toLowerCase().includes(q) || String(it.name).toLowerCase().includes(q);
+  });
+}
+
+function cardHtml(it){
+  const edited = hasOverride(it.code);
+  return `
+    <div class="adm-card">
+      <div class="thumb" role="img" aria-label="${esc(it.name)}" style="background-image:url('${it.sheet}');background-size:300% 300%;background-position:${it.bgx}% ${it.bgy}%"></div>
+      <div class="meta">
+        <div class="adm-tags">
+          <span class="adm-tag cat">${esc(it.catLabel)}</span>
+          ${it.weight?`<span class="adm-tag">${esc(it.weight)}</span>`:''}
+          <span class="adm-tag">${esc(it.gen)}</span>
+          ${edited?'<span class="adm-tag edit">수정됨</span>':''}
+        </div>
+        <p class="nm">${esc(it.name)}</p>
+        <div class="cd">${esc(it.code)}</div>
+        ${it.merit?`<p class="merit">${esc(it.merit)}</p>`:''}
+      </div>
+      <div class="pr"><b>${esc(it.price)}</b>${it.sub?`<small>${esc(it.sub)}</small>`:''}</div>
+    </div>`;
+}
+
+function tableRowHtml(it){
+  const edited = hasOverride(it.code);
+  return `
+    <tr class="${edited?'edited':''}" data-code="${it.code}">
+      <td class="c-thumb"><div class="thumb" role="img" aria-label="${esc(it.name)}" style="background-image:url('${it.sheet}');background-size:300% 300%;background-position:${it.bgx}% ${it.bgy}%"></div></td>
+      <td class="c-cat">${esc(it.catLabel)}</td>
+      <td class="c-code">${esc(it.code)}</td>
+      <td class="c-name"><input class="xl-input" type="text" data-field="name" value="${esc(it.name)}" aria-label="${esc(it.code)} 품명"></td>
+      <td class="c-price"><input class="xl-input" type="text" data-field="price" value="${esc(it.price)}" aria-label="${esc(it.code)} 판매가"></td>
+      <td class="c-sub"><input class="xl-input" type="text" data-field="sub" value="${esc(it.sub)}" aria-label="${esc(it.code)} 정가 또는 서브문구"></td>
+      <td class="c-merit"><textarea class="xl-area" rows="2" data-field="merit" aria-label="${esc(it.code)} 추천 멘트">${esc(it.merit)}</textarea></td>
+      <td class="c-reset"><button type="button" class="xl-reset${edited?' on':''}" data-code="${it.code}"${edited?'':' disabled'}>되돌리기</button></td>
+    </tr>`;
+}
+
+function paintAdminList(){
+  const items = filteredAdminItems();
+  const count = document.getElementById('xlCount');
+  if (count) count.textContent = `검색 결과 ${items.length}종`;
+  if (STATE.admView === 'table') {
+    const body = document.getElementById('xlBody');
+    if (!body) return;
+    if (!items.length) {
+      body.innerHTML = '<tr><td colspan="8" style="padding:28px 12px;text-align:center;color:var(--quiet)">검색 결과가 없습니다.</td></tr>';
+      return;
+    }
+    body.innerHTML = items.map(tableRowHtml).join('');
+    body.querySelectorAll('[data-field]').forEach(el => {
+      el.addEventListener('input', () => onFieldInput(el));
+    });
+    body.querySelectorAll('.xl-reset').forEach(btn => {
+      btn.addEventListener('click', () => resetItem(btn.dataset.code));
+    });
+  } else {
+    const grid = document.getElementById('admGrid');
+    if (!grid) return;
+    grid.innerHTML = items.map(cardHtml).join('');
+  }
+}
+
+function onFieldInput(el){
+  const tr = el.closest('tr');
+  const code = tr && tr.dataset.code;
+  const field = el.dataset.field;
+  if (!code || !field) return;
+  saveOverrideField(code, field, el.value);
+  const edited = hasOverride(code);
+  tr.classList.toggle('edited', edited);
+  const btn = tr.querySelector('.xl-reset');
+  if (btn) {
+    btn.disabled = !edited;
+    btn.classList.toggle('on', edited);
+  }
+}
+
+function resetItem(code){
+  if (!DB[code]) return;
+  clearOverride(code);
+  const tr = document.querySelector(`tr[data-code="${code}"]`);
+  if (!tr) return;
+  const base = DB[code];
+  tr.querySelectorAll('[data-field]').forEach(el => {
+    const f = el.dataset.field;
+    if (typeof base[f] === 'string') el.value = base[f];
+  });
+  tr.classList.remove('edited');
+  const btn = tr.querySelector('.xl-reset');
+  if (btn) { btn.disabled = true; btn.classList.remove('on'); }
+}
+
+function setStandbyMode(mode){
+  if (!STANDBY_MODES.includes(mode)) return;
+  STATE.standbyMode = mode;
+  safeSet(STANDBY_KEY, mode);
+  main.querySelectorAll('#sbBtns .sb-opt').forEach(b => b.classList.toggle('on', b.dataset.sb === mode));
+  const saved = document.getElementById('sbSaved');
+  if (saved) saved.textContent = ` · 시안 ${mode} 저장됨`;
+}
+
+function renderAdmin(){
+  const all = allItems();
+  const cats = ADM_CATS.map(c => ({
+    ...c,
+    count: c.v === 'all' ? all.length : all.filter(x => x.cat === c.v).length
+  }));
+
+  main.innerHTML = `
+    <div class="adm-head">
+      <div>
+        <h1 class="q">관리자 메뉴</h1>
+        <p class="hint" style="margin-bottom:0">피클 앱 관리자에서 수정한 내용은 저장되어 매장 태블릿(보기 전용 링크)에도 반영됩니다.</p>
+      </div>
+      <div class="adm-viewtoggle">
+        <button type="button" class="tab${STATE.admView==='card'?' on':''}" data-view="card">카드 보기</button>
+        <button type="button" class="tab${STATE.admView==='table'?' on':''}" data-view="table">엑셀 표 편집</button>
+      </div>
+    </div>
+
+    <div class="adm-standby">
+      <div>
+        <h2>대기 화면 디자인</h2>
+        <p>매장 태블릿 첫 화면 · 결과 화면의 ‘처음으로’ 또는 고객 화면 90초 무입력 시 표시됩니다.<span id="sbSaved"></span></p>
+      </div>
+      <div class="adm-standby-btns" id="sbBtns">
+        ${STANDBY_MODES.map(m => `<button type="button" class="sb-opt${STATE.standbyMode===m?' on':''}" data-sb="${m}">시안 ${m}${m==='2'?' (기본)':''}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="tabs" id="admCats">
+      ${cats.map(c=>`<button type="button" class="tab${STATE.admCat===c.v?' on':''}" data-c="${c.v}">${c.label} (${c.count})</button>`).join('')}
+    </div>
+
+    <div class="xl-tools">
+      <input class="xl-search" id="xlSearch" type="search" placeholder="품번 또는 품명 검색" value="${esc(STATE.admQuery)}" autocomplete="off" aria-label="품번 또는 품명 검색">
+      <span class="xl-count" id="xlCount"></span>
+    </div>
+
+    ${STATE.admView === 'table' ? `
+      <div class="xl-wrap">
+        <table class="xl">
+          <thead>
+            <tr>
+              <th>사진</th>
+              <th>분류</th>
+              <th>품번</th>
+              <th>품명</th>
+              <th>판매가</th>
+              <th>정가/서브문구</th>
+              <th>추천 멘트 / 구매 메리트</th>
+              <th>되돌리기</th>
+            </tr>
+          </thead>
+          <tbody id="xlBody"></tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:10px">입력한 내용은 자동 저장됩니다. 수정한 값은 고객 추천 결과와 대기 화면에도 바로 반영돼요.</p>
+    ` : `<div class="adm-grid" id="admGrid"></div>`}
+  `;
+
+  main.querySelectorAll('#sbBtns .sb-opt').forEach(b => {
+    b.addEventListener('click', () => setStandbyMode(b.dataset.sb));
+  });
+  main.querySelectorAll('.adm-viewtoggle .tab').forEach(b => {
+    b.addEventListener('click', () => {
+      if (STATE.admView === b.dataset.view) return;
+      STATE.admView = b.dataset.view;
+      render();
+    });
+  });
+  main.querySelectorAll('#admCats .tab').forEach(b => {
+    b.addEventListener('click', () => {
+      STATE.admCat = b.dataset.c;
+      main.querySelectorAll('#admCats .tab').forEach(t => t.classList.toggle('on', t.dataset.c === STATE.admCat));
+      paintAdminList();
+    });
+  });
+  const search = document.getElementById('xlSearch');
+  if (search) search.addEventListener('input', () => {
+    STATE.admQuery = search.value;
+    paintAdminList();
+  });
+  paintAdminList();
+}
+
+if (unlocked) {
+  document.body.classList.remove('locked');
+  render();
+} else {
+  paintPin();
+}
+</script>
+</body>
+</html>
