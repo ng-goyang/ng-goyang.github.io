@@ -709,6 +709,42 @@
   .collab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .collab-card{align-items:flex-start}
   @media (max-width:860px){ .collab-grid{grid-template-columns:1fr} }
+  /* ---------- 모드 선택 (맞춤 스타일 찾기 / 전체 카탈로그) ---------- */
+  .mode-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:880px;width:100%;margin:0 auto}
+  .mode-card{
+    min-height:clamp(150px,21vh,190px);
+    align-items:flex-start;justify-content:center;text-align:left;gap:10px;
+    padding:clamp(20px,2.6vw,30px);
+    border:1px solid var(--line);
+  }
+  .mode-card b{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+    font-size:clamp(21px,2.5vw,28px);font-weight:800;letter-spacing:-.01em;line-height:1.2;color:var(--text);
+  }
+  .mode-card small{font-size:clamp(13px,1.4vw,16px);font-weight:500;color:var(--quiet);line-height:1.45}
+  .mode-arrow{flex:none;color:var(--key);font-weight:800}
+  @media (max-width:640px){ .mode-opts{grid-template-columns:1fr} .mode-card{min-height:0} }
+
+  /* ---------- 고객용 전체 카탈로그 ---------- */
+  .cat-head{margin-bottom:14px}
+  .cat-head .hint{margin-bottom:0}
+  .cat-cats{margin-top:14px;margin-bottom:10px}
+  .cat-gens{margin-bottom:8px}
+  .cat-count{display:block;margin:4px 0 12px}
+  .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+  .cat-card{
+    background:var(--card);border-radius:var(--radius);padding:12px 14px 14px;
+    display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:0;
+  }
+  .cat-card .thumb{width:100%;height:auto;aspect-ratio:1/1;border-radius:14px;background-size:300% 300%}
+  .cat-card .meta{flex:none;min-width:0}
+  .cat-card .nm{font-size:clamp(15px,1.3vw,17px);min-height:2.6em}
+  .cat-card .merit{font-size:12.5px;color:var(--key);margin-top:6px}
+  .cat-card .pr{flex:none;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;text-align:left;margin-top:auto}
+  .cat-card .pr b{display:inline;font-size:clamp(17px,1.5vw,19px)}
+  .cat-card .pr small{display:inline;margin-top:0;font-size:11.5px}
+  .cat-grid .hint{grid-column:1 / -1;margin:10px 0}
+
   /* ---------- 다국어 (언어 선택 / 헤더 언어 전환) ---------- */
   .lang-pill{
     display:inline-flex;align-items:center;gap:2px;
@@ -789,7 +825,7 @@
 </div>
 
 <script>
-const STATE = {gender:null, age:null, use:null, cat:null, weight:null, step:-1, admin:false, admCat:'all', admView:'table', admQuery:'', admSort:null, admDir:'asc', standbyMode:'2', collab:false, collabGen:'all', lang:'ko'};
+const STATE = {gender:null, age:null, use:null, cat:null, weight:null, step:-1, admin:false, admCat:'all', admView:'table', admQuery:'', admSort:null, admDir:'asc', standbyMode:'2', collab:false, collabGen:'all', catalogCat:'all', catalogGen:'all', lang:'ko'};
 
 /* ---------- 안전한 저장소 접근 (보기 전용 링크에서도 오류 없이) ---------- */
 function safeGet(key){ try { return localStorage.getItem(key); } catch (e) { return null; } }
@@ -810,6 +846,8 @@ function esc(s){
 
 /* ---------- 다국어 (한국어 · English · 简体中文) ---------- */
 const LANG_STEP = -0.5;
+const MODE_STEP = -0.25;
+const CATALOG_STEP = 6;
 const LANGS = [
   {v:'ko', label:'한국어', sub:'Korean'},
   {v:'en', label:'English', sub:'영어'},
@@ -835,6 +873,16 @@ const I18N = {
   collabEmpty:  {ko:'해당 조건의 콜라보 상품이 없습니다.', en:'No collaboration items match this filter.', zh:'没有符合条件的联名商品。'},
   collabBack:   {ko:'← 용도 선택으로', en:'← Back to Use', zh:'← 返回用途选择'},
   home:         {ko:'처음으로', en:'Home', zh:'返回首页'},
+  modeTitle:    {ko:'어떻게 이용하시겠어요?', en:'How would you like to browse?', zh:'您想如何使用？'},
+  modeHint:     {ko:'원하는 방식을 골라 주세요.', en:'Choose how you’d like to continue.', zh:'请选择使用方式。'},
+  modeGuided:   {ko:'맞춤 스타일 찾기', en:'Guided Style Finder', zh:'定制风格推荐'},
+  modeGuidedSub:{ko:'몇 가지 질문으로 내게 딱 맞는 상품 추천받기', en:'Answer a few quick questions and get picks made just for you', zh:'回答几个简单问题，为您推荐最合适的商品'},
+  modeCatalog:  {ko:'전체 카탈로그', en:'Full Catalog', zh:'全部商品目录'},
+  modeCatalogSub:{ko:'복종별로 매장 26FW 전 상품 한눈에 둘러보기', en:'Browse all 26FW in-store products by category at a glance', zh:'按品类一览门店 26FW 全部商品'},
+  catalogTitle: {ko:'전체 카탈로그', en:'Full Catalog', zh:'全部商品目录'},
+  catalogHint:  {ko:'복종별로 매장 26FW 전 상품 {n}종을 한눈에 둘러보세요.', en:'Browse all {n} 26FW products in store by category at a glance.', zh:'按品类一览门店 26FW 全部 {n} 款商品。'},
+  catalogCount: {ko:'상품 {n}종', en:'{n} items', zh:'{n} 款商品'},
+  catalogEmpty: {ko:'조건에 맞는 상품이 없습니다.', en:'No products match this filter.', zh:'没有符合条件的商品。'},
   again:        {ko:'다시 고르기', en:'Choose Again', zh:'重新选择'},
   resultTitle:  {ko:'이 조합을 추천드려요', en:'Here is our recommendation', zh:'为您推荐这套搭配'},
   note:         {ko:'마음에 드시면 직원에게 보여 주세요.', en:'Please show this screen to our staff.', zh:'请向店员出示此画面。'}
@@ -1403,7 +1451,7 @@ if (langPill) langPill.addEventListener('click', (e)=>{
   const next = b.dataset.lang;
   if (next !== 'ko' && next !== 'en' && next !== 'zh') return;
   STATE.lang = next;
-  if (STATE.step === LANG_STEP) STATE.step = 0;
+  if (STATE.step === LANG_STEP) STATE.step = MODE_STEP;
   render();
 });
 
@@ -1435,6 +1483,7 @@ function goStandby(){
   STATE.admin = false;
   STATE.gender = STATE.age = STATE.use = STATE.cat = STATE.weight = null;
   STATE.collab = false; STATE.collabGen = 'all';
+  STATE.catalogCat = 'all'; STATE.catalogGen = 'all';
   STATE.lang = 'ko';
   STATE.step = -1;
   render();
@@ -1507,6 +1556,15 @@ function render(){
     stepsEl.innerHTML = '';
     return renderLangSelect();
   }
+  if (STATE.step === MODE_STEP) {
+    stepsEl.innerHTML = '';
+    return renderModeSelect();
+  }
+  if (STATE.step === CATALOG_STEP) {
+    main.classList.add('top');
+    stepsEl.innerHTML = '';
+    return renderCatalog();
+  }
   if (STATE.collab) return renderCollab();
 
   const isDown = STATE.cat === 'down';
@@ -1534,7 +1592,38 @@ function renderLangSelect(){
   main.querySelectorAll('.lang-card').forEach(b => {
     b.addEventListener('click', () => {
       STATE.lang = b.dataset.lang;
-      STATE.step = 0;
+      STATE.step = MODE_STEP;
+      render();
+    });
+  });
+}
+
+/* ---------- 이용 방식 선택 (맞춤 스타일 찾기 / 전체 카탈로그) ---------- */
+const MODES = [
+  {v:'guided',  labelKey:'modeGuided',  subKey:'modeGuidedSub'},
+  {v:'catalog', labelKey:'modeCatalog', subKey:'modeCatalogSub'}
+];
+function renderModeSelect(){
+  main.innerHTML = `
+    <h1 class="q lang-q">${esc(tr(I18N.modeTitle))}</h1>
+    <p class="hint lang-hint">${esc(tr(I18N.modeHint))}</p>
+    <div class="mode-opts">
+      ${MODES.map(m => `
+        <button type="button" class="opt mode-card" data-mode="${m.v}">
+          <b>${esc(tr(I18N[m.labelKey]))}<span class="mode-arrow" aria-hidden="true">→</span></b>
+          <small>${esc(tr(I18N[m.subKey]))}</small>
+        </button>`).join('')}
+    </div>
+  `;
+  main.querySelectorAll('.mode-card').forEach(b => {
+    b.addEventListener('click', () => {
+      if (b.dataset.mode === 'catalog') {
+        STATE.catalogCat = 'all';
+        STATE.catalogGen = 'all';
+        STATE.step = CATALOG_STEP;
+      } else {
+        STATE.step = 0;
+      }
       render();
     });
   });
@@ -1820,6 +1909,99 @@ function renderCollab(){
   });
   const home = document.getElementById('collabHome');
   if (home) home.addEventListener('click', goStandby);
+}
+
+/* ---------- 고객용 전체 카탈로그 (복종별 탭 + 성별 필터, 관리자 기능 없음) ---------- */
+const CATALOG_CATS = [
+  {v:'all',       label:{ko:'전체',         en:'All',                zh:'全部'}},
+  {v:'lightdown', label:{ko:'경량다운',     en:'Lightweight Down',   zh:'轻量羽绒'}},
+  {v:'down',      label:{ko:'다운·패딩',    en:'Down · Padding',     zh:'羽绒 · 棉服'}},
+  {v:'jacket',    label:{ko:'자켓',         en:'Jacket',             zh:'夹克'}},
+  {v:'top',       label:{ko:'티셔츠·집업',  en:'Tops · Zip-ups',     zh:'上衣 · 卫衣'}},
+  {v:'pants',     label:{ko:'팬츠',         en:'Pants',              zh:'裤装'}},
+  {v:'shoes',     label:{ko:'방한화',       en:'Winter Shoes',       zh:'保暖鞋'}},
+  {v:'collab',    label:{ko:'국유청 콜라보', en:'Korea Heritage Collab', zh:'国家遗产厅联名'}}
+];
+const CATALOG_GENDERS = [
+  {v:'all',    label:{ko:'전체',     en:'All',    zh:'全部'}},
+  {v:'남성',   label:{ko:'남성',     en:'Men',    zh:'男款'}},
+  {v:'여성',   label:{ko:'여성',     en:'Women',  zh:'女款'}},
+  {v:'남녀공용', label:{ko:'남녀공용', en:'Unisex', zh:'男女同款'}}
+];
+function catalogBaseItems(cat){
+  const all = allItems();
+  if (cat === 'collab') return all.filter(it => isCollabBase(DB[it.code]));
+  if (cat === 'all') return all;
+  return all.filter(it => it.cat === cat);
+}
+function catalogItems(cat, gen){
+  return catalogBaseItems(cat).filter(it => gen === 'all' || it.gen === gen);
+}
+function renderCatalog(){
+  const cat = CATALOG_CATS.some(c => c.v === STATE.catalogCat) ? STATE.catalogCat : 'all';
+  const gen = CATALOG_GENDERS.some(g => g.v === STATE.catalogGen) ? STATE.catalogGen : 'all';
+  const allCount = Object.keys(DB).length;
+  const items = catalogItems(cat, gen);
+
+  main.innerHTML = `
+    <div class="collab-head cat-head">
+      <h1 class="q">${esc(tr(I18N.catalogTitle))}</h1>
+      <p class="hint">${esc(tf(I18N.catalogHint, {n: allCount}))}</p>
+    </div>
+    <div class="tabs collab-filter cat-cats" id="catalogCats">
+      ${CATALOG_CATS.map(c => {
+        const n = catalogBaseItems(c.v).length;
+        return `<button type="button" class="tab${cat===c.v?' on':''}" data-c="${c.v}">${esc(tr(c.label))} (${n})</button>`;
+      }).join('')}
+    </div>
+    <div class="tabs cat-gens" id="catalogGens">
+      ${CATALOG_GENDERS.map(g => {
+        const n = catalogItems(cat, g.v).length;
+        return `<button type="button" class="tab${gen===g.v?' on':''}" data-g="${g.v}">${esc(tr(g.label))} (${n})</button>`;
+      }).join('')}
+    </div>
+    <p class="xl-count cat-count">${esc(tf(I18N.catalogCount, {n: items.length}))}</p>
+    <div class="items cat-grid">
+      ${items.length ? items.map(baseIt => { const it = localized(baseIt, STATE.lang); return `
+        <div class="item cat-card">
+          <div class="thumb" role="img" aria-label="${esc(it.name)}" style="background-image:url('${it.sheet}');background-size:300% 300%;background-position:${it.bgx}% ${it.bgy}%"></div>
+          <div class="meta">
+            <div class="role">${esc(it.catLabel)}</div>
+            <p class="nm">${esc(it.name)}</p>
+            <div class="cd">${esc(it.code)}</div>
+            ${it.merit?`<p class="merit">${esc(it.merit)}</p>`:''}
+          </div>
+          <div class="pr"><b>${esc(it.price)}</b>${it.sub?`<small>${esc(it.sub)}</small>`:''}</div>
+        </div>`; }).join('') : `<p class="hint">${esc(tr(I18N.catalogEmpty))}</p>`}
+    </div>
+    <div class="foot">
+      <div class="foot-btns">
+        <button type="button" class="home" id="catalogBack">${esc(tr(I18N.back))}</button>
+        <button type="button" class="home" id="catalogHome">${esc(tr(I18N.home))}</button>
+      </div>
+      <p class="note">${esc(tr(I18N.note))}</p>
+    </div>
+  `;
+
+  main.querySelectorAll('#catalogCats .tab').forEach(b => {
+    b.addEventListener('click', () => {
+      STATE.catalogCat = b.dataset.c;
+      render();
+    });
+  });
+  main.querySelectorAll('#catalogGens .tab').forEach(b => {
+    b.addEventListener('click', () => {
+      STATE.catalogGen = b.dataset.g;
+      render();
+    });
+  });
+  const back = document.getElementById('catalogBack');
+  if (back) back.addEventListener('click', () => {
+    STATE.step = MODE_STEP;
+    render();
+  });
+  const chome = document.getElementById('catalogHome');
+  if (chome) chome.addEventListener('click', goStandby);
 }
 
 function renderResult(){
