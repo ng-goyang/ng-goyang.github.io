@@ -1192,31 +1192,31 @@ function pickDown(g, age, use, weight){
   if (w === 'light') {
     let main, second, third, coord;
     if (W && use === 'trip') {
-      main = 'N264WDW154'; second = 'N264WDW260'; third = 'N264WDW010'; coord = 'N264WPT160';
+      main = 'N264WDW154'; second = 'N264UDW024'; third = 'N264WDW010'; coord = 'N264WPT160';
     } else if (use === 'trip' || use === 'any') {
       main = W ? 'N264WDW154' : 'N264UDW154';
-      second = W ? 'N264WDW010' : 'N264UDW010';
-      third = W ? 'N264WDV041' : 'N264UDW210';
+      second = 'N264UDW024';
+      third = W ? 'N264WDV041' : 'N264UDW010';
       coord = W ? 'N264WPT160' : 'N264UPT060';
     } else if (W) {
       if (age === '50') {
         main = 'N264WDW020'; second = 'N264WDV020'; third = 'N264WDW021'; coord = 'N264WPT010';
       } else if (age === '10') {
-        main = 'N264WDW025'; second = 'N264WDW154'; third = 'N264WDW020'; coord = 'N264WSK160';
+        main = 'N264WDW025'; second = 'N264UDW024'; third = 'N264WDW154'; coord = 'N264WSK160';
       } else if (use === 'commute') {
-        main = 'N264WDW020'; second = 'N264WDW010'; third = 'N264WDV041'; coord = 'N264WPT040';
+        main = 'N264WDW020'; second = 'N264UDW024'; third = 'N264WDW010'; coord = 'N264WPT040';
       } else {
-        main = 'N264WDW154'; second = 'N264WDW010'; third = 'N264WDV020'; coord = 'N264WPT050';
+        main = 'N264WDW154'; second = 'N264UDW024'; third = 'N264WDW010'; coord = 'N264WPT050';
       }
     } else {
       if (age === '10') {
         main = 'N264UDW024'; second = 'N264UDW154'; third = 'N264UDW641'; coord = 'N264UPT060';
       } else if (age === '50') {
-        main = 'N264UDW020'; second = 'N264UDW022'; third = 'N264UDV020'; coord = 'N264MPT040';
+        main = 'N264UDW020'; second = 'N264UDW022'; third = 'N264UDW024'; coord = 'N264MPT040';
       } else if (use === 'commute') {
-        main = 'N264UDW022'; second = 'N264UDW020'; third = 'N264UDW010'; coord = 'N264UPT040';
+        main = 'N264UDW022'; second = 'N264UDW024'; third = 'N264UDW020'; coord = 'N264UPT040';
       } else {
-        main = 'N264UDW154'; second = 'N264UDW022'; third = 'N264UDW020'; coord = 'N264UPT050';
+        main = 'N264UDW154'; second = 'N264UDW024'; third = 'N264UDW022'; coord = 'N264UPT050';
       }
     }
     return {
@@ -1230,31 +1230,31 @@ function pickDown(g, age, use, weight){
   if (use === 'out') {
     main = W ? 'N264WDW131' : 'N264UDW250';
     second = W ? 'N264WDW170' : 'N264UDW180';
-    third = W ? 'N264WDW130' : 'N264UDW140';
+    third = 'N264UDW024';
     coord = W ? 'N264WFT050' : 'N264UFT050';
   } else if (W) {
     if (age === '10') {
-      main = 'N264WDW130'; second = 'N264WDW121'; third = 'N264WDW070'; coord = 'N264WKT010';
+      main = 'N264WDW130'; second = 'N264WDW121'; third = 'N264UDW024'; coord = 'N264WKT010';
     } else if (age === '50') {
       main = 'N264WDW151'; second = 'N264WDW152'; third = 'N264WDW180'; coord = 'N264WKT200';
     } else if (use === 'commute') {
-      main = 'N264WDW121'; second = 'N264WDW151'; third = 'N264WDW240'; coord = 'N264WKT220';
+      main = 'N264WDW121'; second = 'N264WDW151'; third = 'N264UDW024'; coord = 'N264WKT220';
     } else if (use === 'trip') {
-      main = 'N264WDW152'; second = 'N264WDW151'; third = 'N264WDW070'; coord = 'N264WPT050';
+      main = 'N264WDW152'; second = 'N264WDW151'; third = 'N264UDW024'; coord = 'N264WPT050';
     } else {
-      main = 'N264WDW152'; second = 'N264WDW151'; third = 'N264WDW170'; coord = 'N264WPT120';
+      main = 'N264WDW152'; second = 'N264WDW151'; third = 'N264UDW024'; coord = 'N264WPT120';
     }
   } else {
     if (age === '10') {
-      main = 'N264UDW140'; second = 'N264UDW121'; third = 'N264UDW180'; coord = 'N264USH070';
+      main = 'N264UDW140'; second = 'N264UDW121'; third = 'N264UDW024'; coord = 'N264USH070';
     } else if (age === '50') {
       main = 'N264UDW151'; second = 'N264UDW150'; third = 'N264MPD510'; coord = 'N264MPT040';
     } else if (use === 'commute') {
-      main = 'N264UDW121'; second = 'N264UDW151'; third = 'N264MPD500'; coord = 'N264UPT070';
+      main = 'N264UDW121'; second = 'N264UDW151'; third = 'N264UDW024'; coord = 'N264UPT070';
     } else if (use === 'trip') {
-      main = 'N264UDW150'; second = 'N264UDW121'; third = 'N264UDW230'; coord = 'N264UPT070';
+      main = 'N264UDW150'; second = 'N264UDW121'; third = 'N264UDW024'; coord = 'N264UPT070';
     } else {
-      main = 'N264UDW150'; second = 'N264UDW151'; third = 'N264UDW230'; coord = 'N264UPT070';
+      main = 'N264UDW150'; second = 'N264UDW151'; third = 'N264UDW024'; coord = 'N264UPT070';
     }
   }
   return {
@@ -1627,11 +1627,11 @@ const SHOWCASE_CODES = [
   'N264UDW151', // 퓨어이펙트 스탠드넥 덕다운 점퍼
   'N264UDW121', // 레이만 스탠드넥 덕다운 점퍼
   'N264UDW022', // 헤론 스탠드넥 경량 구스다운 점퍼
+  'N264UDW024', // 경량 후드 덕다운 점퍼 (중경량 인기템)
   'N264UFJ151', // 코스토니 스탠드넥 플리스 자켓
   'N264UWT030', // 네오 허들링 방한화
   'N264UDW641', // 국유청 × NG 헤론 단청 구스다운 점퍼
-  'N264UHD632', // 국유청 × NG 단청 그래픽 후드
-  'N264MDW260'  // 안타레스 3L 모듈 구스다운 점퍼
+  'N264UHD632'  // 국유청 × NG 단청 그래픽 후드
 ];
 const SHOWCASE_INTERVAL_MS = 3200;
 let showTimer = null;
