@@ -1289,7 +1289,7 @@ const BAG_COLORS = [
   {v:'accent', label:{ko:'포인트(핑크·네이비)', en:'Accent (Pink · Navy)', zh:'点缀色（粉色·藏青）'}, sub:{ko:'핑크·네이비로 포인트 주기', en:'Stand out with pink or navy', zh:'用粉色·藏青点亮造型'}},
   {v:'any',    label:{ko:'무관', en:'Any', zh:'不限'}, sub:{ko:'컬러는 상관없어요', en:'Color doesn’t matter', zh:'颜色都可以'}, any:true, span:true}
 ];
-/* 전체 가방 보기 정렬 옵션 — 첫 클릭 내림차순(↓), 같은 칩 재클릭 시 오름차순(↑) */
+/* 전체 가방 보기 정렬 옵션 — 첫 클릭 오름차순(↑), 같은 칩 재클릭 시 내림차순(↓) */
 const BAG_SORTS = [
   {v:'default', label:{ko:'기본', en:'Default', zh:'默认'}},
   {v:'size',    down:{ko:'사이즈 ↓', en:'Size ↓', zh:'尺寸 ↓'}, up:{ko:'사이즈 ↑', en:'Size ↑', zh:'尺寸 ↑'}},
@@ -2446,7 +2446,7 @@ function bagCatalogSorted(items, key){
 function bagSortLabel(o){
   const cur = STATE.bagCatSort || 'default';
   if (o.v === 'default') return tr(o.label);
-  return tr(cur === o.v + '_asc' ? o.up : o.down);
+  return tr(cur === o.v + '_desc' ? o.down : o.up);
 }
 function bagCatalogCardHtml(baseIt){
   const it = localized(baseIt, STATE.lang);
@@ -2532,7 +2532,7 @@ function renderBagCatalog(){
     b.addEventListener('click', () => {
       const v = b.dataset.f;
       if (v === 'default') STATE.bagCatSort = 'default';
-      else STATE.bagCatSort = (STATE.bagCatSort === v + '_desc') ? (v + '_asc') : (v + '_desc');
+      else STATE.bagCatSort = (STATE.bagCatSort === v + '_asc') ? (v + '_desc') : (v + '_asc');
       render();
     });
   });
