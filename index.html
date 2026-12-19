@@ -901,6 +901,11 @@
   .bag-filter-main .bag-filter-row:last-child{margin-bottom:0}
   .bag-filter-main .bag-filter-label{width:54px;font-size:12px;color:var(--quiet)}
   .bag-filter-main .tab{padding:8px 13px;min-height:38px;font-size:13px}
+  .bag-sort-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:12px;padding:14px 16px 12px;border:1px solid rgba(255,209,0,.35);border-radius:18px;background:linear-gradient(135deg, rgba(255,209,0,.10), rgba(255,209,0,.02));min-width:0}
+  .bag-sort-row .bag-filter-label{flex:none;width:54px;padding-top:9px;font-size:12px;font-weight:700;color:var(--key);letter-spacing:.04em}
+  .bag-sort-row .tabs{margin-bottom:0;flex:1;min-width:0;gap:6px}
+  .bag-sort-row .tab{padding:8px 13px;min-height:38px;font-size:13px;font-weight:700}
+  .bag-sort-row .tab:not(.on){color:var(--text)}
   .bag-sub-filters{padding:2px 2px 0;margin-bottom:12px}
   .bag-sub-filters .bag-filter-row{margin-bottom:6px}
   .bag-sub-filters .bag-filter-label{width:40px;font-size:10.5px;padding-top:7px}
@@ -910,6 +915,8 @@
   @media (max-width:560px){
     .bag-filter-main{padding:12px 12px 10px}
     .bag-filter-main .bag-filter-label{width:46px}
+    .bag-sort-row{padding:12px 12px 10px}
+    .bag-sort-row .bag-filter-label{width:46px}
   }
   .bag-section-title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:24px 0 10px;font-size:clamp(17px,1.9vw,21px);font-weight:800;letter-spacing:-.01em}
   .bag-section-title small{font-size:12px;font-weight:600;color:var(--quiet)}
@@ -987,7 +994,7 @@
 </div>
 
 <script>
-const STATE = {gender:null, age:null, use:null, cat:null, weight:null, step:-1, admin:false, admCat:'all', admView:'table', admQuery:'', admSort:null, admDir:'asc', standbyMode:'2', collab:false, collabGen:'all', catalogCat:'all', catalogGen:'all', lang:'ko', bag:false, bagAge:null, bagSize:null, bagColor:null, bagCatAge:'all', bagCatSize:'all', bagCatColor:'all', bagCatLine:'all', bagCatModel:'all'};
+const STATE = {gender:null, age:null, use:null, cat:null, weight:null, step:-1, admin:false, admCat:'all', admView:'table', admQuery:'', admSort:null, admDir:'asc', standbyMode:'2', collab:false, collabGen:'all', catalogCat:'all', catalogGen:'all', lang:'ko', bag:false, bagAge:null, bagSize:null, bagColor:null, bagCatAge:'all', bagCatSize:'all', bagCatColor:'all', bagCatLine:'all', bagCatModel:'all', bagCatSort:'default'};
 
 /* ---------- 안전한 저장소 접근 (보기 전용 링크에서도 오류 없이) ---------- */
 function safeGet(key){ try { return localStorage.getItem(key); } catch (e) { return null; } }
@@ -1068,6 +1075,7 @@ const I18N = {
   bagCatalogHint:{ko:'27SS 신학기·어반라인 백팩 {n}종을 한눈에 둘러보세요.', en:'Browse all {n} 27SS New Semester and Urban Line backpacks.', zh:'一览27SS新学期·都市系列全部 {n} 款背包。'},
   bagCount:     {ko:'가방 {n}종', en:'{n} backpacks', zh:'{n} 款背包'},
   bagEmpty:     {ko:'조건에 맞는 가방이 없습니다.', en:'No backpacks match this filter.', zh:'没有符合条件的背包。'},
+  bagFilterSort:{ko:'정렬', en:'SORT', zh:'排序'},
   bagFilterAge: {ko:'연령대', en:'AGE', zh:'年龄'},
   bagFilterSize:{ko:'사이즈', en:'SIZE', zh:'尺寸'},
   bagFilterLine:{ko:'라인', en:'LINE', zh:'系列'},
@@ -1276,6 +1284,13 @@ const BAG_COLORS = [
   {v:'white',  label:{ko:'화이트·아이보리', en:'White · Ivory', zh:'白色·象牙白'}, sub:{ko:'밝고 산뜻한 화이트 계열', en:'Bright, fresh whites and ivories', zh:'明亮清爽的白色系'}},
   {v:'accent', label:{ko:'포인트(핑크·네이비)', en:'Accent (Pink · Navy)', zh:'点缀色（粉色·藏青）'}, sub:{ko:'핑크·네이비로 포인트 주기', en:'Stand out with pink or navy', zh:'用粉色·藏青点亮造型'}},
   {v:'any',    label:{ko:'무관', en:'Any', zh:'不限'}, sub:{ko:'컬러는 상관없어요', en:'Color doesn’t matter', zh:'颜色都可以'}, any:true, span:true}
+];
+/* 전체 가방 보기 정렬 옵션 — 첫 클릭 내림차순(↓), 같은 칩 재클릭 시 오름차순(↑) */
+const BAG_SORTS = [
+  {v:'default', label:{ko:'기본', en:'Default', zh:'默认'}},
+  {v:'size',    down:{ko:'사이즈 ↓', en:'Size ↓', zh:'尺寸 ↓'}, up:{ko:'사이즈 ↑', en:'Size ↑', zh:'尺寸 ↑'}},
+  {v:'weight',  down:{ko:'무게 ↓', en:'Weight ↓', zh:'重量 ↓'}, up:{ko:'무게 ↑', en:'Weight ↑', zh:'重量 ↑'}},
+  {v:'price',   down:{ko:'가격 ↓', en:'Price ↓', zh:'价格 ↓'}, up:{ko:'가격 ↑', en:'Price ↑', zh:'价格 ↑'}}
 ];
 /* ages / sizes 는 BAG_DB 각 SKU 에 복수 태그 배열로 들어 있음 (사용자 확정 매핑)
    NBG1UBG010 ages[age7_10] sizes[small]
@@ -1839,7 +1854,7 @@ function noteActivity(){
 });
 function resetBagState(){
   STATE.bagAge = STATE.bagSize = STATE.bagColor = null;
-  STATE.bagCatAge = 'all'; STATE.bagCatSize = 'all'; STATE.bagCatColor = 'all'; STATE.bagCatLine = 'all'; STATE.bagCatModel = 'all';
+  STATE.bagCatAge = 'all'; STATE.bagCatSize = 'all'; STATE.bagCatColor = 'all'; STATE.bagCatLine = 'all'; STATE.bagCatModel = 'all'; STATE.bagCatSort = 'default';
 }
 function goStandby(){
   clearIdle();
@@ -2277,7 +2292,7 @@ function renderBagModeSelect(){
   main.querySelectorAll('.mode-card').forEach(b => {
     b.addEventListener('click', () => {
       if (b.dataset.bmode === 'catalog') {
-        STATE.bagCatAge = 'all'; STATE.bagCatSize = 'all'; STATE.bagCatColor = 'all'; STATE.bagCatLine = 'all'; STATE.bagCatModel = 'all';
+        STATE.bagCatAge = 'all'; STATE.bagCatSize = 'all'; STATE.bagCatColor = 'all'; STATE.bagCatLine = 'all'; STATE.bagCatModel = 'all'; STATE.bagCatSort = 'default';
         STATE.step = CATALOG_STEP;
       } else {
         STATE.bagAge = STATE.bagSize = STATE.bagColor = null;
@@ -2388,6 +2403,40 @@ function bagCatalogItems(){
     return true;
   });
 }
+function bagPriceNum(it){
+  const digits = String((it && it.price) || '').replace(/[^0-9]/g, '');
+  return digits ? Number(digits) : 0;
+}
+function bagSortVal(it, key){
+  if (key === 'weight') {
+    return (it.wt == null || it.wt === '' || isNaN(Number(it.wt))) ? Infinity : Number(it.wt);
+  }
+  if (key === 'price') return bagPriceNum(it);
+  return Number(it.cap) || 0;
+}
+function bagCatalogSorted(items, key){
+  key = key || STATE.bagCatSort || 'default';
+  if (key === 'default') return items;
+  const parts = String(key).split('_');
+  const field = parts[0];
+  const dir = parts[1] === 'asc' ? 1 : -1;
+  return items
+    .map((it, i) => ({it: it, i: i, v: bagSortVal(it, field)}))
+    .sort((a, b) => {
+      let d;
+      if (a.v === b.v) d = 0;
+      else if (a.v === Infinity) d = 1;       /* 무게 정보 없는 모델은 방향과 무관하게 맨 뒤 */
+      else if (b.v === Infinity) d = -1;
+      else d = (a.v < b.v ? -1 : 1) * dir;
+      return d || (a.i - b.i);
+    })
+    .map(x => x.it);
+}
+function bagSortLabel(o){
+  const cur = STATE.bagCatSort || 'default';
+  if (o.v === 'default') return tr(o.label);
+  return tr(cur === o.v + '_asc' ? o.up : o.down);
+}
 function bagCatalogCardHtml(baseIt){
   const it = localized(baseIt, STATE.lang);
   return `
@@ -2405,7 +2454,8 @@ function bagCatalogCardHtml(baseIt){
 }
 function renderBagCatalog(){
   const total = Object.keys(BAG_DB).length;
-  const items = bagCatalogItems();
+  const curSort = STATE.bagCatSort || 'default';
+  const items = bagCatalogSorted(bagCatalogItems(), curSort);
   const baseAll = Object.keys(BAG_DB).map(key => getItemData(key));
   const allOpt = {v:'all', label:{ko:'전체', en:'All', zh:'全部'}};
   const ageOpts = [allOpt].concat(BAG_AGES.filter(a => a.v !== 'any').map(a => ({v:a.v, label:a.label})));
@@ -2431,6 +2481,12 @@ function renderBagCatalog(){
     <div class="collab-head cat-head">
       <h1 class="q">${esc(tr(I18N.bagCatalogTitle))}</h1>
       <p class="hint">${esc(tf(I18N.bagCatalogHint, {n: total}))}</p>
+    </div>
+    <div class="bag-sort-row">
+      <span class="bag-filter-label">${esc(tr(I18N.bagFilterSort))}</span>
+      <div class="tabs" id="bagFilterSort">
+        ${BAG_SORTS.map(o => `<button type="button" class="tab${(o.v === 'default' ? curSort === 'default' : (curSort === o.v + '_asc' || curSort === o.v + '_desc')) ? ' on' : ''}" data-f="${o.v}">${esc(bagSortLabel(o))}</button>`).join('')}
+      </div>
     </div>
     ${bagPromoHtml()}
     <div class="bag-filter-main">
@@ -2459,6 +2515,14 @@ function renderBagCatalog(){
       b.addEventListener('click', () => { STATE[key] = b.dataset.f; render(); });
     });
   };
+  main.querySelectorAll('#bagFilterSort .tab').forEach(b => {
+    b.addEventListener('click', () => {
+      const v = b.dataset.f;
+      if (v === 'default') STATE.bagCatSort = 'default';
+      else STATE.bagCatSort = (STATE.bagCatSort === v + '_desc') ? (v + '_asc') : (v + '_desc');
+      render();
+    });
+  });
   bindFilter('bagFilterAge', 'bagCatAge');
   bindFilter('bagFilterSize', 'bagCatSize');
   bindFilter('bagFilterColor', 'bagCatColor');
