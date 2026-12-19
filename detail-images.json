@@ -2,7 +2,7 @@
  "meta": {
   "title": "26FW 131종 공식몰 상세페이지 이미지 매핑",
   "source": "N.STATION 공식몰(https://www.nstationmall.com) 상품 상세정보 본문 — https://www.nstationmall.com/goods/detail/{idx}/information",
-  "updated": "2026-12-18",
+  "updated": "2026-12-19",
   "totalCodes": 131,
   "codesWithImages": 129,
   "totalImages": 753,
@@ -12,8 +12,15 @@
   "notes": [
    "N264UDW140(타루가 블루종 덕다운 점퍼): 공식몰에 남녀공용 품번이 없어 동일 품명의 여성 타루가(N264WDW140, idx 27776) 상품 상세 이미지로 대체",
    "N264UFJ155(코스토니 리버시블 자켓) · N264WFJ155(W' 코스토니 리버시블 자켓): 공식몰 미취급(무신사 단독 출시·완판). 공식몰 검색(품번·품명)과 코스토니 기획전(1124)에 상품이 없어 빈 배열 — 팝업은 기본 상품 카드와 미등록 안내를 표시",
-   "공식몰 상세정보 HTML에 링크돼 있으나 404로 내려오는 이미지 11개는 제외: N264UWT360-IVORY.jpg, N263USH010-SILVERBIRCH-1.jpg, N263USH010-SILVERBIRCH-2.jpg, N264MPD500-FC.jpg, N264UDW024-FC.jpg, N264UHD030-FC.jpg, N264UHD632-FC.jpg, N264USW030-FC.jpg, N264WFT040-FC.jpg, N264WPT010-FC.jpg, N264WSW071-FC.jpg"
-  ]
+   "공식몰 상세정보 HTML에 링크돼 있으나 404로 내려오는 이미지 11개는 제외: N264UWT360-IVORY.jpg, N263USH010-SILVERBIRCH-1.jpg, N263USH010-SILVERBIRCH-2.jpg, N264MPD500-FC.jpg, N264UDW024-FC.jpg, N264UHD030-FC.jpg, N264UHD632-FC.jpg, N264USW030-FC.jpg, N264WFT040-FC.jpg, N264WPT010-FC.jpg, N264WSW071-FC.jpg",
+   "2026-12-19 추가 — 27SS 신학기 백팩 22 SKU(NBG1UBG010~100, 각 컬러는 SKU 키 NBG1UBG010-BK 형태, 공식몰 스타일 NBG1UBG901~910) + 어반라인 NBG5UBG210(공식 NBG5UBG905 어반 시티 백팩 BLACK)·NBG5UBG220(공식 NBG5UBG906 어반 프라임 백팩 BLACK). 상세 이미지는 공식몰 /goods/detail/{idx}/information 본문 그대로(공용 태그 이미지 포함), 24 SKU 156장(고유 53 URL). NBG5UBG230 은 공식몰에 대응 상품이 확인되지 않아 미반영."
+  ],
+  "bagSkus": 24,
+  "bagModels": "27SS 신학기 백팩 10모델 22 SKU + 어반라인 2 SKU(어반 시티·어반 프라임) = 24 SKU",
+  "bagTotalImages": 156,
+  "bagHttpCheck": "고유 상세 이미지 URL 53개 전부 HTTP 200 image/jpeg (Referer: https://ng-goyang.github.io/, 2026-12-19)",
+  "totalEntries": 155,
+  "bagHowTo": "가방은 SKU 키(NBG1UBG010-BK 등 = 매장 품번-컬러) 로 items 에 추가: { \"품번-컬러\": { \"idx\": 공식몰 상품번호, \"name\": 품명, \"style\": 공식몰 스타일번호, \"official\": 공식몰 상품코드, \"color\": 컬러, \"imgs\": [...] } }"
  },
  "items": {
   "N264MDW260": {
@@ -1554,6 +1561,378 @@
     "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/apparel/sa/N264WTS220-FIT.jpg",
     "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/apparel/sa/N264WTS220-SAGEGREEN-2.jpg",
     "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/apparel/sa/N264WTS220-gosi.jpg"
+   ]
+  },
+  "NBG1UBG010-BK": {
+   "idx": 27925,
+   "name": "글로우 백팩 BLACK",
+   "style": "NBG1UBG901",
+   "official": "NBG1UBG901099",
+   "color": "BLACK",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG901-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/ROBIC-AIR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG901-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG901-gosi.jpg"
+   ]
+  },
+  "NBG1UBG010-WH": {
+   "idx": 28066,
+   "name": "글로우 백팩 WHITE",
+   "style": "NBG1UBG901",
+   "official": "NBG1UBG901010",
+   "color": "WHITE",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG901-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/ROBIC-AIR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG901-WHITE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG901-gosi.jpg"
+   ]
+  },
+  "NBG1UBG020-BK": {
+   "idx": 27922,
+   "name": "파치 백팩 BLACK",
+   "style": "NBG1UBG902",
+   "official": "NBG1UBG902099",
+   "color": "BLACK",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG902-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/CORDURA_RECOR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG902-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG902-gosi.jpg"
+   ]
+  },
+  "NBG1UBG020-IV": {
+   "idx": 28067,
+   "name": "파치 백팩 IVORY",
+   "style": "NBG1UBG902",
+   "official": "NBG1UBG902012",
+   "color": "IVORY",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG902-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/CORDURA_RECOR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG902-IVORY.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG902-gosi.jpg"
+   ]
+  },
+  "NBG1UBG020-PK": {
+   "idx": 28068,
+   "name": "파치 백팩 PINK",
+   "style": "NBG1UBG902",
+   "official": "NBG1UBG902022",
+   "color": "PINK",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG902-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/CORDURA_RECOR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG902-PINK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG902-gosi.jpg"
+   ]
+  },
+  "NBG1UBG030-BK": {
+   "idx": 27926,
+   "name": "바운드 백팩 BLACK",
+   "style": "NBG1UBG903",
+   "official": "NBG1UBG903099",
+   "color": "BLACK",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG903-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/ROBIC-AIR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG903-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG903-gosi.jpg"
+   ]
+  },
+  "NBG1UBG030-B2": {
+   "idx": 27934,
+   "name": "바운드 백팩 BLACK 2",
+   "style": "NBG1UBG903",
+   "official": "NBG1UBG903199",
+   "color": "BLACK 2",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG903-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/ROBIC-AIR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG903-BLACK2.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG903-gosi.jpg"
+   ]
+  },
+  "NBG1UBG040-BK": {
+   "idx": 27927,
+   "name": "링크 백팩 BLACK",
+   "style": "NBG1UBG904",
+   "official": "NBG1UBG904099",
+   "color": "BLACK",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG904-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/ROBIC-AIR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG904-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG904-gosi.jpg"
+   ]
+  },
+  "NBG1UBG040-GR": {
+   "idx": 28069,
+   "name": "링크 백팩 GREY",
+   "style": "NBG1UBG904",
+   "official": "NBG1UBG904090",
+   "color": "GREY",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG904-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/ROBIC-AIR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG904-GREY.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG904-gosi.jpg"
+   ]
+  },
+  "NBG1UBG050-BK": {
+   "idx": 27928,
+   "name": "라디우스 백팩 BLACK",
+   "style": "NBG1UBG905",
+   "official": "NBG1UBG905099",
+   "color": "BLACK",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG905-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/ROBIC-AIR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG905-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG905-gosi.jpg"
+   ]
+  },
+  "NBG1UBG050-GR": {
+   "idx": 28070,
+   "name": "라디우스 백팩 GREY",
+   "style": "NBG1UBG905",
+   "official": "NBG1UBG905090",
+   "color": "GREY",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG905-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/ROBIC-AIR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG905-GREY.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG905-gosi.jpg"
+   ]
+  },
+  "NBG1UBG060-BK": {
+   "idx": 27929,
+   "name": "그리드 백팩 BLACK",
+   "style": "NBG1UBG906",
+   "official": "NBG1UBG906099",
+   "color": "BLACK",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG906-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/ROBIC-AIR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG906-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG906-gosi.jpg"
+   ]
+  },
+  "NBG1UBG060-NV": {
+   "idx": 28071,
+   "name": "그리드 백팩 NAVY",
+   "style": "NBG1UBG906",
+   "official": "NBG1UBG906065",
+   "color": "NAVY",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG906-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/ROBIC-AIR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG906-NAVY.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG906-gosi.jpg"
+   ]
+  },
+  "NBG1UBG070-BK": {
+   "idx": 27930,
+   "name": "마일드 백팩 BLACK",
+   "style": "NBG1UBG907",
+   "official": "NBG1UBG907099",
+   "color": "BLACK",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG907-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/ROBIC-AIR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG907-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG907-gosi.jpg"
+   ]
+  },
+  "NBG1UBG070-GR": {
+   "idx": 28072,
+   "name": "마일드 백팩 GREY",
+   "style": "NBG1UBG907",
+   "official": "NBG1UBG907090",
+   "color": "GREY",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG907-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/ROBIC-AIR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG907-GREY.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG907-gosi.jpg"
+   ]
+  },
+  "NBG1UBG080-BK": {
+   "idx": 27931,
+   "name": "유니티 백팩 BLACK",
+   "style": "NBG1UBG908",
+   "official": "NBG1UBG908099",
+   "color": "BLACK",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG908-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/ROBIC-AIR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG908-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG908-gosi.jpg"
+   ]
+  },
+  "NBG1UBG080-GR": {
+   "idx": 28073,
+   "name": "유니티 백팩 GREY",
+   "style": "NBG1UBG908",
+   "official": "NBG1UBG908090",
+   "color": "GREY",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG908-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/ROBIC-AIR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG908-GREY.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG908-gosi.jpg"
+   ]
+  },
+  "NBG1UBG090-BK": {
+   "idx": 27932,
+   "name": "브레이브 백팩 BLACK",
+   "style": "NBG1UBG909",
+   "official": "NBG1UBG909099",
+   "color": "BLACK",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG909-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/ROBIC-AIR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG909-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG909-gosi.jpg"
+   ]
+  },
+  "NBG1UBG090-B2": {
+   "idx": 27933,
+   "name": "브레이브 백팩 BLACK 2",
+   "style": "NBG1UBG909",
+   "official": "NBG1UBG909199",
+   "color": "BLACK 2",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG909-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/ROBIC-AIR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG909-BLACK2.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG909-gosi.jpg"
+   ]
+  },
+  "NBG1UBG090-GR": {
+   "idx": 28074,
+   "name": "브레이브 백팩 GREY",
+   "style": "NBG1UBG909",
+   "official": "NBG1UBG909090",
+   "color": "GREY",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG909-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/ROBIC-AIR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG909-GREY.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG909-gosi.jpg"
+   ]
+  },
+  "NBG1UBG100-BK": {
+   "idx": 27924,
+   "name": "옵시디언 백팩 BLACK",
+   "style": "NBG1UBG910",
+   "official": "NBG1UBG910099",
+   "color": "BLACK",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG910-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/ROBIC-AIR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG910-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG910-gosi.jpg"
+   ]
+  },
+  "NBG1UBG100-GR": {
+   "idx": 28075,
+   "name": "옵시디언 백팩 GREY",
+   "style": "NBG1UBG910",
+   "official": "NBG1UBG910090",
+   "color": "GREY",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG910-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/ROBIC-AIR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG910-GREY.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG1UBG910-gosi.jpg"
+   ]
+  },
+  "NBG5UBG210-BK": {
+   "idx": 29394,
+   "name": "어반 시티 백팩 BLACK",
+   "style": "NBG5UBG905",
+   "official": "NBG5UBG905099",
+   "color": "BLACK",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG5UBG905-M.JPG",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG5UBG905-BLACK.JPG",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG5UBG905-gosi.jpg"
+   ]
+  },
+  "NBG5UBG220-BK": {
+   "idx": 28267,
+   "name": "어반 프라임 백팩 BLACK",
+   "style": "NBG5UBG906",
+   "official": "NBG5UBG906099",
+   "color": "BLACK",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG5UBG906-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG5UBG906-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG5UBG906-gosi.jpg"
    ]
   }
  }
