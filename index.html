@@ -888,6 +888,10 @@
   .bag-tag.line{color:#14150F;background:#FFD100}
   .bag-tag.line.urban{color:#14150F;background:#fff}
   .bag-tag.size{background:transparent;border:1px solid var(--line);color:var(--text)}
+  /* 정렬 기준(사이즈·무게·가격) 선택 시 해당 정보 노란 음영 강조 */
+  .bag-tag.bag-spec-hl{background:#FFD426;color:#14150F;font-weight:800;box-shadow:inset 0 0 0 1px #FFE46B;text-shadow:none}
+  .bag-tag.size.bag-spec-hl{border-color:#FFD426}
+  .cat-card .pr b.bag-spec-hl{display:inline-block;background:#FFD426;color:#14150F;padding:1px 10px 2px;border-radius:10px;font-weight:800;line-height:1.25;box-shadow:0 0 0 2px rgba(255,212,38,.20)}
   .bag-promo{border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg, rgba(255,209,0,.10), rgba(255,209,0,.02));padding:12px 16px;margin:0 0 16px;font-size:12.5px;line-height:1.5;color:var(--quiet)}
   .bag-promo p{margin:0}
   .bag-promo p b{display:block;color:var(--text);font-size:13px;font-weight:700}
@@ -2216,9 +2220,16 @@ function bagSizeText(it){
   const sizes = (it && Array.isArray(it.sizes)) ? it.sizes : [];
   return sizes.map(v => { const o = BAG_SIZES.find(x => x.v === v); return o ? ((o.short && (o.short[l] || o.short.ko)) || '') : ''; }).filter(Boolean).join(sep);
 }
-function bagTagsHtml(it, withLine){
+function bagSpecHlKind(part, hlField){
+  const s = String(part || '').trim();
+  if (hlField === 'size' && /^\d+(?:\.\d+)?L$/i.test(s)) return true;
+  if (hlField === 'weight' && /^[\d,.]+g$/i.test(s)) return true;
+  return false;
+}
+function bagTagsHtml(it, withLine, hlField){
   const parts = String(bagSpecText(it) || '').split(' · ').filter(Boolean);
-  return `<div class="bag-tags">${withLine ? `<span class="bag-tag line${it.line === 'urban' ? ' urban' : ''}">${esc(bagLineText(it))}</span>` : ''}<span class="bag-tag size">${esc(bagSizeText(it))}</span>${parts.map(s => `<span class="bag-tag">${esc(s)}</span>`).join('')}</div>`;
+  const sizeHl = hlField === 'size' ? ' bag-spec-hl' : '';
+  return `<div class="bag-tags">${withLine ? `<span class="bag-tag line${it.line === 'urban' ? ' urban' : ''}">${esc(bagLineText(it))}</span>` : ''}<span class="bag-tag size${sizeHl}">${esc(bagSizeText(it))}</span>${parts.map(s => `<span class="bag-tag${bagSpecHlKind(s, hlField) ? ' bag-spec-hl' : ''}">${esc(s)}</span>`).join('')}</div>`;
 }
 function bagPromoHtml(cls){
   return `<div class="bag-promo${cls ? ' ' + cls : ''}" role="note">
@@ -2439,6 +2450,8 @@ function bagSortLabel(o){
 }
 function bagCatalogCardHtml(baseIt){
   const it = localized(baseIt, STATE.lang);
+  const hlField = String(STATE.bagCatSort || 'default').split('_')[0];
+  const priceHl = hlField === 'price' ? ' class="bag-spec-hl"' : '';
   return `
     <div class="item cat-card bag-card" data-detail-code="${esc(it.key)}" tabindex="0" role="button">
       <div class="thumb bag-thumb" role="img" aria-label="${esc(it.name)}" style="background-image:url('${it.img}')"></div>
@@ -2446,10 +2459,10 @@ function bagCatalogCardHtml(baseIt){
         <div class="role">${esc(bagLineText(it))}</div>
         <p class="nm">${esc(it.name)}</p>
         <div class="cd">${esc(it.code)} · ${esc(bagColorText(it))}</div>
-        ${bagTagsHtml(it, false)}
+        ${bagTagsHtml(it, false, hlField)}
         ${it.merit ? `<p class="merit">${esc(it.merit)}</p>` : ''}
       </div>
-      <div class="pr"><b>${esc(it.price)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}${detailViewTag()}</div>
+      <div class="pr"><b${priceHl}>${esc(it.price)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}${detailViewTag()}</div>
     </div>`;
 }
 function renderBagCatalog(){
