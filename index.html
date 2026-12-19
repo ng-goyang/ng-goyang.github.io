@@ -890,8 +890,6 @@
   .bag-promo{border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg, rgba(255,209,0,.10), rgba(255,209,0,.02));padding:12px 16px;margin:0 0 16px;font-size:12.5px;line-height:1.5;color:var(--quiet)}
   .bag-promo p{margin:0}
   .bag-promo p b{display:block;color:var(--text);font-size:13px;font-weight:700}
-  .bag-promo p + p{margin-top:2px}
-  .bag-promo small{display:block;margin-top:5px;color:var(--faint);font-size:11.5px;line-height:1.45}
   .bag-promo.bottom{margin:20px 0 0}
   .bag-filter-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;min-width:0}
   .bag-filter-row .bag-filter-label{flex:none;width:46px;padding-top:9px;font-size:11.5px;font-weight:700;color:var(--faint);letter-spacing:.04em}
@@ -1059,9 +1057,7 @@ const I18N = {
   bagFilterStyle:{ko:'스타일', en:'STYLE', zh:'风格'},
   bagFilterColor:{ko:'컬러', en:'COLOR', zh:'颜色'},
   bagFilterModel:{ko:'모델', en:'MODEL', zh:'款式'},
-  bagPromo1:    {ko:'12.3~12.23 · 신학기 백팩 전 스타일 10% 할인 (온·오프라인 동시 적용)', en:'Dec 3 – Dec 23 · 10% off all 27SS New Semester backpacks (online & in store)', zh:'12.3–12.23 · 新学期双肩包全系列9折（线上线下同享）'},
-  bagPromo2:    {ko:'12.24~2027.03.02 · 신학기 가방 포함 20만원 이상 구매 시 파우치 SET(파우치·신발주머니·텀블러) 선착순 증정', en:'Dec 24 – Mar 2, 2027 · Spend ₩200,000+ including a New Semester bag to get a pouch SET (pouch, shoe bag, tumbler) — first come, first served', zh:'12.24–2027.03.02 · 含新学期书包在内消费满20万韩元，即赠收纳包SET（收纳包·鞋袋·随行杯），先到先得'},
-  bagPromoNote: {ko:'공식몰 27SS 신학기 백팩 기획전(2026.12.19 19:00 기준) · 증정은 백화점·대리점·아울렛·공식 온라인몰(면세점·백화점 온라인몰 제외), 소진 시 조기 종료 · 어반라인은 기획전 10% 할인 미적용(공식몰 199,000원)', en:'Based on the official N.STATION 27SS New Semester backpack promotion (as of Dec 19, 2026 19:00) · Gift applies at department stores, agencies, outlets and the official online mall (excl. duty-free and department-store online malls); ends early when stock runs out · Urban Line is not in the 10% promo (₩199,000 official price)', zh:'依据官方商城 27SS 新学期双肩包活动（2026.12.19 19:00 为准）· 赠礼限百货店·代理店·奥特莱斯·官方线上商城（免税店及百货店线上商城除外），赠完即止 · 都市系列不参加9折活动（官网价 ₩199,000）'}
+  bagPromo1:    {ko:'12.3~12.23 · 신학기 백팩 전 스타일 10% 할인 (온·오프라인 동시 적용)', en:'Dec 3 – Dec 23 · 10% off all 27SS New Semester backpacks (online & in store)', zh:'12.3–12.23 · 新学期双肩包全系列9折（线上线下同享）'}
 };
 const COPY = {
   heavy_out: {
@@ -2160,8 +2156,6 @@ function bagTagsHtml(it, withLine){
 function bagPromoHtml(cls){
   return `<div class="bag-promo${cls ? ' ' + cls : ''}" role="note">
     <p><b>${esc(tr(I18N.bagPromo1))}</b></p>
-    <p>${esc(tr(I18N.bagPromo2))}</p>
-    <small>${esc(tr(I18N.bagPromoNote))}</small>
   </div>`;
 }
 function bagScore(it, style, color, purpose){
