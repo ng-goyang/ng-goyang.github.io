@@ -1006,6 +1006,128 @@
 <script>
 const STATE = {gender:null, age:null, use:null, cat:null, weight:null, step:-1, admin:false, admCat:'all', admView:'table', admQuery:'', admSort:null, admDir:'asc', standbyMode:'2', collab:false, collabGen:'all', catalogCat:'all', catalogGen:'all', lang:'ko', bag:false, bagAge:null, bagSize:null, bagColor:null, bagCatAge:'all', bagCatSize:'all', bagCatColor:'all', bagCatLine:'all', bagCatModel:'all', bagCatSort:'default'};
 
+/* ---------- 태블릿 뒤로가기: 앱 내부 히스토리 (History API) ----------
+   - 화면 깊이(d)를 히스토리 엔트리에 기록(pushState)하고, 시스템 뒤로가기(popstate)가 오면
+     브라우저를 떠나지 않고 그 깊이의 이전 화면을 복원한다.
+   - 깊이 0(대기 화면) 아래에는 베이스 엔트리(E0)를 두고, 대기 화면에서 뒤로가기를 누르면
+     E0 로 넘어가는 대신 센티넬 엔트리를 다시 세워 대기 화면을 유지한다.
+   - 상세보기 모달은 별도 엔트리(m:1)로 쌓아, 모달이 열려 있을 때 뒤로가기는 모달만 닫는다.
+   - 피클 미니앱·뷰어 등 History API 가 막힌 환경에서는 try/catch 로 감싸고 내부 스택으로 대체한다. */
+const NAV_MARK = 1;
+const NAV_GEN = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+let navOK = false;
+let navDepth = 0;          // 현재 화면 깊이 (0 = 대기 화면)
+let navSnaps = [null];     // navSnaps[d] = 깊이 d 화면의 STATE 스냅샷(JSON)
+let navModalInHistory = false;
+let navCollapsing = false;
+
+function navSnapNow(){
+  try { return JSON.stringify(STATE); } catch (e) { return null; }
+}
+function navMakeEntry(d, extra){
+  const o = {__sc: NAV_MARK, g: NAV_GEN, d: d};
+  if (extra) { for (const k in extra) o[k] = extra[k]; }
+  return o;
+}
+function navCurrentEntry(){
+  try { return history.state; } catch (e) { return null; }
+}
+function navApplySnap(snap){
+  if (!snap) return false;
+  try {
+    const o = JSON.parse(snap);
+    if (!o || typeof o !== 'object') return false;
+    for (const k in STATE) {
+      if (Object.prototype.hasOwnProperty.call(o, k)) STATE[k] = o[k];
+    }
+    return true;
+  } catch (e) { return false; }
+}
+function navInit(){
+  try {
+    history.replaceState(navMakeEntry(0, {base: 1}), '');
+    history.pushState(navMakeEntry(0), '');
+    navOK = true;
+  } catch (e) {
+    navOK = false;
+  }
+}
+function navAnchor(){
+  if (!navOK) return;
+  try { history.pushState(navMakeEntry(navDepth), ''); } catch (e) { navOK = false; }
+}
+function navPush(){          // 새 화면으로 STATE 를 바꾼 직후, render() 전에 호출
+  if (navDepth >= 500) return;
+  navDepth += 1;
+  navSnaps = navSnaps.slice(0, navDepth);
+  navSnaps[navDepth] = navSnapNow();
+  if (navOK) {
+    try { history.pushState(navMakeEntry(navDepth), ''); } catch (e) { navOK = false; }
+  }
+}
+function navSyncSnap(){      // 같은 화면 안에서 필터·정렬 등 상태만 바뀔 때 현재 깊이 스냅샷 갱신
+  if (navDepth > 0) { try { navSnaps[navDepth] = navSnapNow(); } catch (e) {} }
+}
+function navRestore(depth){
+  if (depth <= 0) {
+    navDepth = 0;
+    navSnaps = [null];
+    navModalInHistory = false;
+    resetStandbyState();
+    return;
+  }
+  navDepth = depth;
+  navModalInHistory = false;
+  if (!navApplySnap(navSnaps[depth])) {
+    navDepth = 0;
+    navSnaps = [null];
+    resetStandbyState();
+    return;
+  }
+  render();
+}
+function navBack(){          // 화면 안 ‘← 이전’ · 관리자 나가기
+  if (detailOpen) { closeDetail(); return; }
+  if (navDepth <= 0) { goStandby(); return; }
+  if (navOK) {
+    try { history.back(); return; } catch (e) {}
+  }
+  navRestore(navDepth - 1);
+}
+function navOnPop(){
+  const st = navCurrentEntry();
+  const mine = !!(st && st.__sc === NAV_MARK && st.g === NAV_GEN);
+  if (navCollapsing) {
+    if (mine && st.d === 0 && !st.m) navCollapsing = false;
+    return;
+  }
+  if (document.body.classList.contains('locked')) {
+    if (lockPurpose === 'admin') closeLock();
+    navAnchor();
+    return;
+  }
+  if (detailOpen) {          // 모달 엔트리에서 빠져나옴 → 모달만 닫기
+    closeDetailCore();
+    navModalInHistory = false;
+    if (mine && !st.base && st.d === navDepth && !st.m) return;
+  }
+  if (!mine || st.base) {    // 베이스(센티넬 아래) 또는 이전 세션 엔트리 → 앱 밖으로 나가지 않게 다시 고정
+    navAnchor();
+    return;
+  }
+  if (st.m) {                // 앞으로가기로 모달 엔트리에 도착
+    if (st.code && !detailOpen) {
+      openDetailCore(st.code);
+      navModalInHistory = true;
+    } else {
+      navAnchor();
+    }
+    return;
+  }
+  if (st.d === navDepth) return;
+  navRestore(st.d);
+}
+
 /* ---------- 안전한 저장소 접근 (보기 전용 링크에서도 오류 없이) ---------- */
 function safeGet(key){ try { return localStorage.getItem(key); } catch (e) { return null; } }
 function safeSet(key, val){ try { localStorage.setItem(key, val); } catch (e) {} }
@@ -1198,6 +1320,7 @@ function unlockNow(){
   if (lockPurpose === 'admin') {
     STATE.admin = true;
     closeLock();
+    navPush();
     render();
     return;
   }
@@ -1783,7 +1906,7 @@ function paintDetailBody(it, failed){
     });
   });
 }
-function openDetail(code){
+function openDetailCore(code){
   if (!baseItemData(code)) return;
   const it = localized(getItemData(code), STATE.lang);
   detailOpen = true;
@@ -1799,12 +1922,32 @@ function openDetail(code){
   if (detailScroll) detailScroll.scrollTop = 0;
   armIdle();
 }
-function closeDetail(){
+function openDetail(code){          // 카드 탭 → 모달 엔트리를 히스토리에 쌓는다
+  if (!baseItemData(code)) return;
+  openDetailCore(code);
+  if (!detailOpen) return;
+  if (navOK && !navModalInHistory) {
+    try {
+      history.pushState(navMakeEntry(navDepth, {m: 1, code: code}), '');
+      navModalInHistory = true;
+    } catch (e) { navModalInHistory = false; }
+  }
+}
+function closeDetailCore(){
   detailOpen = false;
   detailState = null;
   if (detailModal) detailModal.classList.add('hide');
   document.body.classList.remove('detail-open');
   if (detailImgs) detailImgs.innerHTML = '';
+}
+function closeDetail(){             // ✕·배경·Esc 로 닫을 때는 히스토리 엔트리도 함께 되돌린다
+  if (!detailOpen) return;
+  const had = navModalInHistory;
+  closeDetailCore();
+  navModalInHistory = false;
+  if (had && navOK) {
+    try { history.back(); } catch (e) {}
+  }
 }
 function bindDetailCards(root){
   if (!root) return;
@@ -1825,8 +1968,7 @@ document.addEventListener('keydown', (e) => { if (detailOpen && e && e.key === '
 
 adminBtn.addEventListener('click', ()=>{
   if (STATE.admin) {
-    STATE.admin = false;
-    render();
+    navBack();
   } else {
     openLock('admin');
   }
@@ -1838,7 +1980,7 @@ if (langPill) langPill.addEventListener('click', (e)=>{
   const next = b.dataset.lang;
   if (next !== 'ko' && next !== 'en' && next !== 'zh') return;
   STATE.lang = next;
-  if (STATE.step === LANG_STEP) STATE.step = MODE_STEP;
+  if (STATE.step === LANG_STEP) { STATE.step = MODE_STEP; navPush(); }
   render();
 });
 
@@ -1869,9 +2011,9 @@ function resetBagState(){
   STATE.bagAge = STATE.bagSize = STATE.bagColor = null;
   STATE.bagCatAge = 'all'; STATE.bagCatSize = 'all'; STATE.bagCatColor = 'all'; STATE.bagCatLine = 'all'; STATE.bagCatModel = 'all'; STATE.bagCatSort = 'default';
 }
-function goStandby(){
+function resetStandbyState(){
   clearIdle();
-  closeDetail();
+  closeDetailCore();
   STATE.admin = false;
   STATE.gender = STATE.age = STATE.use = STATE.cat = STATE.weight = null;
   STATE.collab = false; STATE.collabGen = 'all';
@@ -1883,6 +2025,17 @@ function goStandby(){
   render();
   try { window.scrollTo(0, 0); } catch (e) {}
 }
+function goStandby(){
+  const drop = navDepth + (navModalInHistory ? 1 : 0);
+  navDepth = 0;
+  navSnaps = [null];
+  navModalInHistory = false;
+  resetStandbyState();
+  if (navOK && drop > 0) {          // 이전 고객의 화면 엔트리를 히스토리에서 되감아 정리
+    navCollapsing = true;
+    try { history.go(-drop); } catch (e) { navCollapsing = false; }
+  }
+}
 function startFromStandby(){
   STATE.gender = STATE.age = STATE.use = STATE.cat = STATE.weight = null;
   STATE.collab = false; STATE.collabGen = 'all';
@@ -1890,6 +2043,7 @@ function startFromStandby(){
   resetBagState();
   STATE.lang = 'ko';
   STATE.step = LANG_STEP;
+  navPush();
   render();
 }
 function startBagFromStandby(){
@@ -1899,6 +2053,7 @@ function startBagFromStandby(){
   resetBagState();
   STATE.lang = 'ko';
   STATE.step = LANG_STEP;
+  navPush();
   render();
   try { window.scrollTo(0, 0); } catch (e) {}
 }
@@ -1937,7 +2092,8 @@ function paintHeader(){
 
 function render(){
   if (!unlocked) return;
-  if (detailOpen) closeDetail();
+  if (detailOpen) closeDetailCore();
+  navSyncSnap();
   stopShowcase();
   paintHeader();
 
@@ -2006,6 +2162,7 @@ function renderLangSelect(){
     b.addEventListener('click', () => {
       STATE.lang = b.dataset.lang;
       STATE.step = MODE_STEP;
+      navPush();
       render();
     });
   });
@@ -2037,6 +2194,7 @@ function renderModeSelect(){
       } else {
         STATE.step = 0;
       }
+      navPush();
       render();
     });
   });
@@ -2330,6 +2488,7 @@ function renderBagModeSelect(){
         STATE.bagAge = STATE.bagSize = STATE.bagColor = null;
         STATE.step = 0;
       }
+      navPush();
       render();
     });
   });
@@ -2351,13 +2510,13 @@ function renderBagStep(title, hint, opts, key, dotIdx, totalSteps){
     b.addEventListener('click', () => {
       STATE[key] = b.dataset.v;
       STATE.step = (STATE.step >= 2) ? 3 : (STATE.step + 1);
+      navPush();
       render();
     });
   });
   const back = document.getElementById('bagBack');
   if (back) back.addEventListener('click', () => {
-    STATE.step = (STATE.step <= 0) ? MODE_STEP : (STATE.step - 1);
-    render();
+    navBack();
   });
 }
 function bagCardHtml(baseIt, roleText, subItem){
@@ -2463,6 +2622,7 @@ function renderBagResult(){
   document.getElementById('bagAgain').addEventListener('click', () => {
     STATE.bagAge = STATE.bagSize = STATE.bagColor = null;
     STATE.step = 0;
+    navPush();
     render();
   });
   document.getElementById('bagHome').addEventListener('click', goStandby);
@@ -2627,7 +2787,7 @@ function renderBagCatalog(){
   bindFilter('bagFilterLine', 'bagCatLine');
   bindFilter('bagFilterModel', 'bagCatModel');
   const back = document.getElementById('bagCatBack');
-  if (back) back.addEventListener('click', () => { STATE.step = MODE_STEP; render(); });
+  if (back) back.addEventListener('click', () => { navBack(); });
   const chome = document.getElementById('bagCatHome');
   if (chome) chome.addEventListener('click', goStandby);
   bindDetailCards(main);
@@ -2668,22 +2828,19 @@ function renderStep(title, hint, opts, key, dotIdx, totalSteps){
       } else {
         STATE.step = STATE.step + 1;
       }
+      navPush();
       render();
     });
   });
   const back = document.getElementById('back');
   if (back) back.addEventListener('click', ()=>{
-    if (STATE.step === 4 && STATE.cat !== 'down') {
-      STATE.step = 2; // 용도 -> 복종
-    } else {
-      STATE.step = STATE.step - 1;
-    }
-    render();
+    navBack();
   });
   const evBtn = document.getElementById('eventCollab');
   if (evBtn) evBtn.addEventListener('click', ()=>{
     STATE.collab = true;
     STATE.collabGen = 'all';
+    navPush();
     render();
   });
 }
@@ -2751,13 +2908,13 @@ function renderCollab(){
   main.querySelectorAll('#collabFilter .tab').forEach(b => {
     b.addEventListener('click', () => {
       STATE.collabGen = b.dataset.g;
+      navSyncSnap();
       renderCollab();
     });
   });
   const back = document.getElementById('collabBack');
   if (back) back.addEventListener('click', () => {
-    STATE.collab = false;
-    render();
+    navBack();
   });
   const home = document.getElementById('collabHome');
   if (home) home.addEventListener('click', goStandby);
@@ -2850,8 +3007,7 @@ function renderCatalog(){
   });
   const back = document.getElementById('catalogBack');
   if (back) back.addEventListener('click', () => {
-    STATE.step = MODE_STEP;
-    render();
+    navBack();
   });
   const chome = document.getElementById('catalogHome');
   if (chome) chome.addEventListener('click', goStandby);
@@ -2901,7 +3057,7 @@ function renderResult(){
     </div>
   `;
   document.getElementById('again').addEventListener('click', ()=>{
-    STATE.step = 0; STATE.gender = STATE.age = STATE.use = STATE.cat = STATE.weight = null; STATE.collab = false; STATE.collabGen = 'all'; render();
+    STATE.step = 0; STATE.gender = STATE.age = STATE.use = STATE.cat = STATE.weight = null; STATE.collab = false; STATE.collabGen = 'all'; navPush(); render();
   });
   document.getElementById('home').addEventListener('click', goStandby);
   bindDetailCards(main);
@@ -3174,6 +3330,8 @@ function renderAdmin(){
   paintAdminList();
 }
 
+navInit();
+try { window.addEventListener('popstate', navOnPop); } catch (e) {}
 if (unlocked) {
   document.body.classList.remove('locked');
   render();
