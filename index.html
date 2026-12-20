@@ -529,6 +529,7 @@
     background-color:#F3F4F6;background-repeat:no-repeat;background-size:300% 300%;
     box-shadow:inset 0 -22px 28px -22px rgba(0,0,0,.28);
   }
+  .sb-show-img.is-bag{background-size:contain;background-position:center center;background-color:#fff}
   .sb-show-tag{
     position:absolute;top:10px;left:10px;
     background:rgba(16,17,20,.82);color:#FFCC00;
@@ -2042,16 +2043,22 @@ function renderModeSelect(){
 }
 
 /* ---------- 매장 태블릿 대기 화면 ---------- */
+/* 26FW 의류 사이사이에 27SS 신학기 백팩 4종을 의류 2~3개마다 1개씩 고르게 섞음 (가방 연속 배치 없음)
+   가방 코드는 BAG_DB 키(NBG1UBG020-IV 등), 의류 코드는 DB 키 */
 const SHOWCASE_CODES = [
   'N264UDW160', // 카이만 프로 롱기장 구스다운 점퍼
   'N264UDW150', // 퓨어이펙트 후드 덕다운 점퍼
+  'NBG1UBG020-IV', // [가방] 파치 백팩 IVORY
   'N264UDW151', // 퓨어이펙트 스탠드넥 덕다운 점퍼
   'N264UDW121', // 레이만 스탠드넥 덕다운 점퍼
   'N264UDW022', // 헤론 스탠드넥 경량 구스다운 점퍼
+  'NBG1UBG090-GR', // [가방] 브레이브 백팩 GREY
   'N264UDW024', // 경량 후드 덕다운 점퍼 (중경량 인기템)
   'N264UFJ151', // 코스토니 스탠드넥 플리스 자켓
+  'NBG1UBG020-BK', // [가방] 파치 백팩 BLACK
   'N264UWT030', // 네오 허들링 방한화
   'N264UDW641', // 국유청 × NG 헤론 단청 구스다운 점퍼
+  'NBG1UBG090-BK', // [가방] 브레이브 백팩 BLACK
   'N264UHD632'  // 국유청 × NG 단청 그래픽 후드
 ];
 const SHOWCASE_INTERVAL_MS = 3200;
@@ -2066,13 +2073,19 @@ function showcaseHtml(){
   const items = showcaseItems();
   if (!items.length) return '';
   const last = items.length - 1;
-  const cards = items.map((it, i) => {
+  const cards = items.map((it0, i) => {
+    const it = localized(it0);
     const cls = i === 0 ? ' is-active' : (i === 1 ? ' is-next' : (i === last ? ' is-prev' : ''));
+    const isBag = it.cat === 'bag';
+    const imgStyle = isBag
+      ? `background-image:url('${it.img}')`
+      : `background-image:url('${it.sheet}');background-position:${it.bgx}% ${it.bgy}%`;
+    const tag = isBag ? (it.line === 'school' ? '27SS' : 'BAG') : '26FW';
     return `
-        <div class="sb-show-card${cls}" data-i="${i}" aria-hidden="${i === 0 ? 'false' : 'true'}">
+        <div class="sb-show-card${cls}" data-i="${i}" data-kind="${isBag ? 'bag' : 'cloth'}" aria-hidden="${i === 0 ? 'false' : 'true'}">
           <div class="sb-show-card-in">
-            <div class="sb-show-img" role="img" aria-label="${esc(it.name)}" style="background-image:url('${it.sheet}');background-position:${it.bgx}% ${it.bgy}%">
-              <span class="sb-show-tag">26FW</span>
+            <div class="sb-show-img${isBag ? ' is-bag' : ''}" role="img" aria-label="${esc(it.name)}" style="${imgStyle}">
+              <span class="sb-show-tag">${tag}</span>
             </div>
             <div class="sb-show-meta">
               <span class="sb-show-cat">${esc(it.catLabel)}</span>
@@ -2087,7 +2100,7 @@ function showcaseHtml(){
   }).join('');
   const dots = items.map((_, i) => `<span class="sb-show-dot${i === 0 ? ' on' : ''}"></span>`).join('');
   return `
-    <div class="sb-show" data-sb-show aria-label="26FW 대표 상품 쇼케이스">
+    <div class="sb-show" data-sb-show aria-label="26FW 대표 상품·27SS 신학기 백팩 쇼케이스">
       <div class="sb-show-stage">
         <div class="sb-show-glow" aria-hidden="true"></div>${cards}
       </div>
