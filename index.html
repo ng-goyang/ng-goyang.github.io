@@ -3304,6 +3304,8 @@ function resetItem(code){
     const f = el.dataset.field;
     if (typeof base[f] === 'string') el.value = base[f];
   });
+  const note = tr.querySelector('.adm-sale-note');
+  if (note) note.innerHTML = admSaleNoteInner(getItemData(code) || {});
   tr.classList.remove('edited');
   const btn = tr.querySelector('.xl-reset');
   if (btn) { btn.disabled = true; btn.classList.remove('on'); }
