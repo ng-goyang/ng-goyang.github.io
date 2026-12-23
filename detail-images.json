@@ -13,13 +13,14 @@
    "N264UDW140(타루가 블루종 덕다운 점퍼): 공식몰에 남녀공용 품번이 없어 동일 품명의 여성 타루가(N264WDW140, idx 27776) 상품 상세 이미지로 대체",
    "N264UFJ155(코스토니 리버시블 자켓) · N264WFJ155(W' 코스토니 리버시블 자켓): 공식몰 미취급(무신사 단독 출시·완판). 공식몰 검색(품번·품명)과 코스토니 기획전(1124)에 상품이 없어 빈 배열 — 팝업은 기본 상품 카드와 미등록 안내를 표시",
    "공식몰 상세정보 HTML에 링크돼 있으나 404로 내려오는 이미지 11개는 제외: N264UWT360-IVORY.jpg, N263USH010-SILVERBIRCH-1.jpg, N263USH010-SILVERBIRCH-2.jpg, N264MPD500-FC.jpg, N264UDW024-FC.jpg, N264UHD030-FC.jpg, N264UHD632-FC.jpg, N264USW030-FC.jpg, N264WFT040-FC.jpg, N264WPT010-FC.jpg, N264WSW071-FC.jpg",
-   "2026-12-19 추가 — 27SS 신학기 백팩 22 SKU(NBG1UBG010~100, 각 컬러는 SKU 키 NBG1UBG010-BK 형태, 공식몰 스타일 NBG1UBG901~910) + 어반라인 NBG5UBG210(공식 NBG5UBG905 어반 시티 백팩 BLACK)·NBG5UBG220(공식 NBG5UBG906 어반 프라임 백팩 BLACK). 상세 이미지는 공식몰 /goods/detail/{idx}/information 본문 그대로(공용 태그 이미지 포함), 24 SKU 156장(고유 53 URL). NBG5UBG230 은 공식몰에 대응 상품이 확인되지 않아 미반영."
+   "2026-12-19 추가 — 27SS 신학기 백팩 22 SKU(NBG1UBG010~100, 각 컬러는 SKU 키 NBG1UBG010-BK 형태, 공식몰 스타일 NBG1UBG901~910) + 어반라인 NBG5UBG210(공식 NBG5UBG905 어반 시티 백팩 BLACK)·NBG5UBG220(공식 NBG5UBG906 어반 프라임 백팩 BLACK). 상세 이미지는 공식몰 /goods/detail/{idx}/information 본문 그대로(공용 태그 이미지 포함), 24 SKU 156장(고유 53 URL). NBG5UBG230 은 공식몰에 대응 상품이 확인되지 않아 미반영.",
+   "2026-12-23 추가 — 용품 20종(장갑 6·모자 6·멀티스카프 6·크로스백 1·로트백 1, cat acc): 공식몰 상세정보 본문 이미지 각 3장(총 60 URL, 대표 컬러 기준 — BLACK, BLACK이 없는 품목은 BROWN/BEIGE). 고유 URL 전부 HTTP 200 image/jpeg 확인(2026-12-23)."
   ],
   "bagSkus": 24,
   "bagModels": "27SS 신학기 백팩 10모델 22 SKU + 어반라인 2 SKU(어반 시티·어반 프라임) = 24 SKU",
   "bagTotalImages": 156,
   "bagHttpCheck": "고유 상세 이미지 URL 53개 전부 HTTP 200 image/jpeg (Referer: https://ng-goyang.github.io/, 2026-12-19)",
-  "totalEntries": 155,
+  "totalEntries": 175,
   "bagHowTo": "가방은 SKU 키(NBG1UBG010-BK 등 = 매장 품번-컬러) 로 items 에 추가: { \"품번-컬러\": { \"idx\": 공식몰 상품번호, \"name\": 품명, \"style\": 공식몰 스타일번호, \"official\": 공식몰 상품코드, \"color\": 컬러, \"imgs\": [...] } }"
  },
  "items": {
@@ -1933,6 +1934,186 @@
     "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG5UBG906-M.jpg",
     "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG5UBG906-BLACK.jpg",
     "https://img.nstationmall.com/detail/nationalgeographic/27SS/adult/acc/NBG5UBG906-gosi.jpg"
+   ]
+  },
+  "N263AGL020": {
+   "idx": 28050,
+   "name": "폴라텍 플리스 장갑",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AGL520-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AGL520-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AGL520-gosi.jpg"
+   ]
+  },
+  "N263AGL030": {
+   "idx": 28292,
+   "name": "폴라텍 써멀 프로 장갑",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AGL030-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AGL030-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AGL030-gosi.jpg"
+   ]
+  },
+  "N263AGL040": {
+   "idx": 28293,
+   "name": "NRN 장갑",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AGL040-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AGL040-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AGL040-gosi.jpg"
+   ]
+  },
+  "N263AGL050": {
+   "idx": 28052,
+   "name": "여성 니트 장갑",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AGL550-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AGL550-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AGL550-gosi.jpg"
+   ]
+  },
+  "N263AGL060": {
+   "idx": 28243,
+   "name": "퓨어 이펙트 장갑",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AGL060-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AGL060-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AGL060-gosi.jpg"
+   ]
+  },
+  "N264AGL010": {
+   "idx": 28237,
+   "name": "고어텍스 글러브",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N264AGL010-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N264AGL010-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N264AGL010-gosi.jpg"
+   ]
+  },
+  "N263AHA070": {
+   "idx": 27082,
+   "name": "여성 니트햇",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AHA070-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AHA070-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AHA070-gosi.jpg"
+   ]
+  },
+  "N264AHA010": {
+   "idx": 28063,
+   "name": "패디드 고소모",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N264AHA510-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N264AHA510-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N264AHA510-gosi.jpg"
+   ]
+  },
+  "N264AHA020": {
+   "idx": 28236,
+   "name": "부클고소모",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N264AHA020-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N264AHA020-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N264AHA020-gosi.jpg"
+   ]
+  },
+  "N264AHA030": {
+   "idx": 27941,
+   "name": "여성 덤블 고소모",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N264AHA530-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N264AHA530-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N264AHA530-gosi.jpg"
+   ]
+  },
+  "N264AHA040": {
+   "idx": 28065,
+   "name": "NRN 3M 트루퍼캡",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N264AHA540-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N264AHA540-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N264AHA540-gosi.jpg"
+   ]
+  },
+  "N264AHA050": {
+   "idx": 28234,
+   "name": "퓨어 이펙트 비니",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N264AHA050-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N264AHA050-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N264AHA050-gosi.jpg"
+   ]
+  },
+  "N263AMS010": {
+   "idx": 28241,
+   "name": "패디드 머플러",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AMS010-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AMS010-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AMS010-gosi.jpg"
+   ]
+  },
+  "N263AMS020": {
+   "idx": 28054,
+   "name": "여성 플러피 머플러",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AMS520-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AMS520-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AMS520-gosi.jpg"
+   ]
+  },
+  "N263AMS030": {
+   "idx": 28053,
+   "name": "여성 퍼 머플러",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AMS530-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AMS530-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AMS530-gosi.jpg"
+   ]
+  },
+  "N263AMS040": {
+   "idx": 28058,
+   "name": "여성 덤블 머플러",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AMS540-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AMS540-BROWN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AMS540-gosi.jpg"
+   ]
+  },
+  "N263AMS050": {
+   "idx": 28060,
+   "name": "여성 프린지 머플러",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AMS550-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AMS550-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AMS550-gosi.jpg"
+   ]
+  },
+  "N263AMS060": {
+   "idx": 28061,
+   "name": "폴라텍 써멀 프로 넥워머",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AMS560-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AMS560-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263AMS560-gosi.jpg"
+   ]
+  },
+  "N263ACR100": {
+   "idx": 28049,
+   "name": "여성 덤블 크로스백",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263ACR600-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263ACR600-BEIGE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263ACR600-gosi.jpg"
+   ]
+  },
+  "N263AT030": {
+   "idx": 28295,
+   "name": "여성 퍼 토트백",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263ATO030-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263ATO030-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263ATO030-gosi.jpg"
    ]
   }
  }
