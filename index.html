@@ -754,6 +754,13 @@
   .cat-card .thumb{width:100%;height:auto;aspect-ratio:1/1;border-radius:14px;background-size:300% 300%}
   .cat-card .meta{flex:none;min-width:0}
   .cat-card .nm{font-size:clamp(15px,1.3vw,17px);min-height:2.6em}
+  .cat-card .role{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .feat-badge{
+    display:inline-flex;align-items:center;
+    font-size:10.5px;font-weight:800;line-height:1.25;letter-spacing:.01em;
+    padding:2px 7px;border-radius:999px;background:var(--key);color:var(--on-key);
+    white-space:nowrap;
+  }
   .cat-card .merit{font-size:12.5px;color:var(--key);margin-top:6px}
   .cat-card .pr{flex:none;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;text-align:left;margin-top:auto}
   .cat-card .pr b{display:inline;font-size:clamp(17px,1.5vw,19px)}
@@ -2979,6 +2986,68 @@ function renderCollab(){
 }
 
 /* ---------- 고객용 전체 카탈로그 (복종별 탭 + 성별 필터, 관리자 기능 없음) ---------- */
+// 전체 카탈로그 상단 고정 이슈 상품 (날씨·뉴스·프로모션 변동 시 이 배열만 갱신)
+const CATALOG_FEATURED = [
+  { code: 'N264UDW160', tag: { ko: '한파 추천', en: 'Cold-weather pick', zh: '寒潮推荐' } },
+  { code: 'N264WDW160', tag: { ko: '한파 추천', en: 'Cold-weather pick', zh: '寒潮推荐' } },
+  { code: 'N264UDW180', tag: { ko: '화제·소비자원 우수', en: 'Trending pick', zh: '热门·测评优选' } },
+  { code: 'N264WDW180', tag: { ko: '화제·소비자원 우수', en: 'Trending pick', zh: '热门·测评优选' } }
+];
+const CATALOG_FEATURED_INDEX = {};
+CATALOG_FEATURED.forEach((f, i) => { if (!(f.code in CATALOG_FEATURED_INDEX)) CATALOG_FEATURED_INDEX[f.code] = i; });
+// 매장 12월 실제 판매순위 (같은 구간 내 우선 노출 기준, 1위=가장 높음 / 가방 BAG_DB 코드 제외)
+const CATALOG_SALES_RANK = {
+  N264WDW020: 1,  // W' 헤론 U넥 경량 구스 (18장)
+  N264UDW160: 2,  // 카이만 프로 롱 (17장, 매출 1위)
+  N264UDW024: 3,  // 경량 후드 덕다운 (16장, 판매율 44.4%)
+  N264WDW160: 3,  // W' 카이만 프로 롱 (16장, 매출 2위)
+  N264UDW121: 5,  // 레이만 스탠드넥 덕다운 (11장)
+  N264UDW022: 7,  // 헤론 스탠드넥 경량 구스 (10장)
+  N264UDW154: 8,  // 퓨어이펙트 UL 후드 (9장)
+  N264UDW180: 9,  // 골든몰 후디 구스 (8장)
+  N264UDW150: 10, // 퓨어이펙트 후드 (7장)
+  N264UFJ150: 10, // 코스토니 후드 플리스 (7장)
+  N264USW630: 10, // [국유청 X NG] 민화 그래픽 맨투맨 (7장)
+  N264UWT030: 14, // 네오 허들링 (6장)
+  N264WFJ150: 14, // W' 코스토니 후드 플리스 (6장)
+  N264UDV020: 17, // 헤론 U넥 경량 베스트 (5장)
+  N264UFV150: 17, // 코스토니 스탠드넥 베스트 (5장, 판매율 50%)
+  N264UPT050: 17  // 아르켈론 더블웜 기모 카고 팬츠 (5장)
+};
+function catalogSalesRankOf(code){
+  return Object.prototype.hasOwnProperty.call(CATALOG_SALES_RANK, code) ? CATALOG_SALES_RANK[code] : Infinity;
+}
+const CATALOG_CLOTH_CATS = ['down', 'lightdown', 'jacket', 'top', 'pants'];
+function featuredTagOf(code){
+  const f = CATALOG_FEATURED.find(x => x.code === code);
+  return f ? f.tag : null;
+}
+function sortCatalogItems(list){
+  const rank = it => {
+    if (Object.prototype.hasOwnProperty.call(CATALOG_FEATURED_INDEX, it.code)) return 0;
+    return isSaleItem(it) ? 1 : 2;
+  };
+  return list
+    .map((it, i) => ({ it, i }))
+    .sort((a, b) => {
+      const ra = rank(a.it), rb = rank(b.it);
+      if (ra !== rb) return ra - rb;
+      if (ra === 0) return CATALOG_FEATURED_INDEX[a.it.code] - CATALOG_FEATURED_INDEX[b.it.code];
+      if (ra === 1) {
+        const sa = saleRateOf(a.it), sb = saleRateOf(b.it);
+        if (sa !== sb) return sb - sa;
+      }
+      const ka = catalogSalesRankOf(a.it.code), kb = catalogSalesRankOf(b.it.code);
+      if (ka !== kb) return ka - kb;
+      if (ra === 1) {
+        const ca = CATALOG_CLOTH_CATS.includes(a.it.cat) ? 0 : 1;
+        const cb = CATALOG_CLOTH_CATS.includes(b.it.cat) ? 0 : 1;
+        if (ca !== cb) return ca - cb;
+      }
+      return a.i - b.i;
+    })
+    .map(x => x.it);
+}
 const CATALOG_CATS = [
   {v:'all',       label:{ko:'전체',         en:'All',                zh:'全部'}},
   {v:'lightdown', label:{ko:'경량다운',     en:'Lightweight Down',   zh:'轻量羽绒'}},
@@ -2998,10 +3067,12 @@ const CATALOG_GENDERS = [
 ];
 function catalogBaseItems(cat){
   const all = allItems();
-  if (cat === 'collab') return all.filter(it => isCollabBase(DB[it.code]));
-  if (cat === 'sale') return all.filter(isSaleItem);
-  if (cat === 'all') return all;
-  return all.filter(it => it.cat === cat);
+  let list;
+  if (cat === 'collab') list = all.filter(it => isCollabBase(DB[it.code]));
+  else if (cat === 'sale') list = all.filter(isSaleItem);
+  else if (cat === 'all') list = all;
+  else list = all.filter(it => it.cat === cat);
+  return sortCatalogItems(list);
 }
 function catalogItems(cat, gen){
   return catalogBaseItems(cat).filter(it => gen === 'all' || it.gen === gen);
@@ -3034,11 +3105,14 @@ function renderCatalog(){
     </div>
     <p class="xl-count cat-count">${esc(tf(I18N.catalogCount, {n: items.length}))}</p>
     <div class="items cat-grid">
-      ${items.length ? items.map(baseIt => { const it = localized(baseIt, STATE.lang); return `
+      ${items.length ? items.map(baseIt => {
+        const it = localized(baseIt, STATE.lang);
+        const fTag = featuredTagOf(it.code);
+        return `
         <div class="item cat-card" data-detail-code="${esc(it.code)}" tabindex="0" role="button">
           <div class="thumb" role="img" aria-label="${esc(it.name)}" style="background-image:url('${it.sheet}');background-size:300% 300%;background-position:${it.bgx}% ${it.bgy}%"></div>
           <div class="meta">
-            <div class="role">${esc(it.catLabel)}</div>
+            <div class="role">${esc(it.catLabel)}${fTag?`<span class="feat-badge">${esc(tr(fTag))}</span>`:''}</div>
             <p class="nm">${esc(it.name)}</p>
             <div class="cd">${esc(it.code)}</div>
             ${it.merit?`<p class="merit">${esc(it.merit)}</p>`:''}
