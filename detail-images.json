@@ -14,13 +14,14 @@
    "N264UFJ155(코스토니 리버시블 자켓) · N264WFJ155(W' 코스토니 리버시블 자켓): 공식몰 미취급(무신사 단독 출시·완판). 공식몰 검색(품번·품명)과 코스토니 기획전(1124)에 상품이 없어 빈 배열 — 팝업은 기본 상품 카드와 미등록 안내를 표시",
    "공식몰 상세정보 HTML에 링크돼 있으나 404로 내려오는 이미지 11개는 제외: N264UWT360-IVORY.jpg, N263USH010-SILVERBIRCH-1.jpg, N263USH010-SILVERBIRCH-2.jpg, N264MPD500-FC.jpg, N264UDW024-FC.jpg, N264UHD030-FC.jpg, N264UHD632-FC.jpg, N264USW030-FC.jpg, N264WFT040-FC.jpg, N264WPT010-FC.jpg, N264WSW071-FC.jpg",
    "2026-12-19 추가 — 27SS 신학기 백팩 22 SKU(NBG1UBG010~100, 각 컬러는 SKU 키 NBG1UBG010-BK 형태, 공식몰 스타일 NBG1UBG901~910) + 어반라인 NBG5UBG210(공식 NBG5UBG905 어반 시티 백팩 BLACK)·NBG5UBG220(공식 NBG5UBG906 어반 프라임 백팩 BLACK). 상세 이미지는 공식몰 /goods/detail/{idx}/information 본문 그대로(공용 태그 이미지 포함), 24 SKU 156장(고유 53 URL). NBG5UBG230 은 공식몰에 대응 상품이 확인되지 않아 미반영.",
-   "2026-12-23 추가 — 용품 20종(장갑 6·모자 6·멀티스카프 6·크로스백 1·로트백 1, cat acc): 공식몰 상세정보 본문 이미지 각 3장(총 60 URL, 대표 컬러 기준 — BLACK, BLACK이 없는 품목은 BROWN/BEIGE). 고유 URL 전부 HTTP 200 image/jpeg 확인(2026-12-23)."
+   "2026-12-23 추가 — 용품 20종(장갑 6·모자 6·멀티스카프 6·크로스백 1·로트백 1, cat acc): 공식몰 상세정보 본문 이미지 각 3장(총 60 URL, 대표 컬러 기준 — BLACK, BLACK이 없는 품목은 BROWN/BEIGE). 고유 URL 전부 HTTP 200 image/jpeg 확인(2026-12-23).",
+   "2026-12-25 추가 — 26SS 신학기 파치 플러스 백팩 2 SKU(N261ABG020-BK idx 24608·N261ABG020-WH idx 24971, 공식몰 스타일 N261ABG520). 공식몰 /goods/detail/{idx}/information 본문 이미지 그대로(BK 10장·WH 15장, 360도 gif·26SS BACKPACK GUIDE·태그 이미지 포함, 고유 16 URL). WHITE 상세에는 신학기 파우치 증정 안내 이미지(26ss_pouch_intro01~05) 5장이 함께 들어 있음."
   ],
-  "bagSkus": 24,
-  "bagModels": "27SS 신학기 백팩 10모델 22 SKU + 어반라인 2 SKU(어반 시티·어반 프라임) = 24 SKU",
-  "bagTotalImages": 156,
-  "bagHttpCheck": "고유 상세 이미지 URL 53개 전부 HTTP 200 image/jpeg (Referer: https://ng-goyang.github.io/, 2026-12-19)",
-  "totalEntries": 175,
+  "bagSkus": 26,
+  "bagModels": "26SS 신학기 파치 플러스 백팩 2 SKU(공식몰 스타일 N261ABG520, 매장/검색 품번 N261ABG020) + 27SS 신학기 백팩 10모델 22 SKU + 어반라인 2 SKU = 26 SKU",
+  "bagTotalImages": 181,
+  "bagHttpCheck": "2026-12-25 추가분 N261ABG020-BK(10장)·N261ABG020-WH(15장) 포함 고유 URL HTTP 200 image/* 확인 (2026-12-25); 기존 53개는 2026-12-19 확인",
+  "totalEntries": 177,
   "bagHowTo": "가방은 SKU 키(NBG1UBG010-BK 등 = 매장 품번-컬러) 로 items 에 추가: { \"품번-컬러\": { \"idx\": 공식몰 상품번호, \"name\": 품명, \"style\": 공식몰 스타일번호, \"official\": 공식몰 상품코드, \"color\": 컬러, \"imgs\": [...] } }"
  },
  "items": {
@@ -2114,6 +2115,49 @@
     "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263ATO030-M.jpg",
     "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263ATO030-BLACK.jpg",
     "https://img.nstationmall.com/detail/nationalgeographic/26fw/adult/acc/N263ATO030-gosi.jpg"
+   ]
+  },
+  "N261ABG020-BK": {
+   "idx": 24608,
+   "name": "파치 플러스 백팩 BLACK",
+   "style": "N261ABG520",
+   "official": "N261ABG520099",
+   "color": "BLACK",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26ss/adult/acc/26SS_INTRO.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26ss/adult/acc/N261ABG520-360.gif",
+    "https://img.nstationmall.com/detail/nationalgeographic/26ss/adult/acc/N261ABG520-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/25fw/adult/acc/tag/CORDURA_RECOR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/25fw/adult/acc/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/25fw/adult/acc/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/25fw/adult/acc/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26ss/adult/acc/N261ABG520-BLACK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26ss/adult/acc/N261ABG520-F.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26ss/adult/acc/N261ABG520-gosi.jpg"
+   ]
+  },
+  "N261ABG020-WH": {
+   "idx": 24971,
+   "name": "파치 플러스 백팩 WHITE",
+   "style": "N261ABG520",
+   "official": "N261ABG520010",
+   "color": "WHITE",
+   "imgs": [
+    "https://img.nstationmall.com/detail/nationalgeographic/26ss/adult/acc/26SS_INTRO.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26ss/adult/acc/26ss_pouch_intro01.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26ss/adult/acc/26ss_pouch_intro02.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26ss/adult/acc/26ss_pouch_intro03.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26ss/adult/acc/26ss_pouch_intro04.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26ss/adult/acc/26ss_pouch_intro05.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26ss/adult/acc/N261ABG520-360.gif",
+    "https://img.nstationmall.com/detail/nationalgeographic/26ss/adult/acc/N261ABG520-M.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/25fw/adult/acc/tag/CORDURA_RECOR.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/25fw/adult/acc/tag/REBOYARN.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/25fw/adult/acc/tag/YKK.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/25fw/adult/acc/tag/WOOJIN_RECYCLED_BUCKLE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26ss/adult/acc/N261ABG520-WHITE.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26ss/adult/acc/N261ABG520-F.jpg",
+    "https://img.nstationmall.com/detail/nationalgeographic/26ss/adult/acc/N261ABG520-gosi.jpg"
    ]
   }
  }
