@@ -3486,6 +3486,197 @@ if (unlocked) {
 } else {
   paintPin();
 }
+/* ---------- 화면 켜짐 유지 (Screen Wake Lock) ----------
+   - 이 앱이 열려 있고 화면에 보이는 동안에만 태블릿 자동 화면 꺼짐을 막는다.
+   - 표준 Screen Wake Lock API(Chrome 84+ / Samsung Internet 14+)를 우선 사용.
+   - 페이지가 숨겨지면(hidden·pagehide·beforeunload) 즉시 해제하고, 다시 보이면 재요청한다.
+   - 브라우저가 임의로 해제하면(센티넬 release) 화면이 아직 보이는 중일 때만 다시 요청한다.
+   - API가 없는 구형 브라우저는 첫 사용자 터치 뒤에만 무음·루프 대체 영상(1px, 숨김)을 재생한다.
+     지원 브라우저에서는 영상 요소를 만들지 않는다.
+   - 오류는 조용히 무시(알림·콘솔 출력 없음).
+     확인용 상태: window.__ngWakeLockState = { supported, active, method, lastError } */
+(function(){
+  var W = { supported: false, active: false, method: 'none', lastError: null };
+  try { window.__ngWakeLockState = W; } catch (e) {}
+  try {
+    if (typeof navigator !== 'undefined' && navigator.wakeLock && typeof navigator.wakeLock.request === 'function') W.supported = true;
+  } catch (e) { W.supported = false; }
+  if (typeof document === 'undefined') return;
+
+  var VIDEO_FALLBACK_SRC = 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMpbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAlR0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAAAAABAAAAAAHMbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABd21pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAATdzdGJsAAAAt3N0c2QAAAAAAAAAAQAAAKdhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFExhdmM2My4xLjEwMiBsaWJ4MjY0AAAAAAAAAAAAAAAAGP//AAAALWF2Y0MBQsAe/+EAFmdCwB7ZHsBEAAADAAQAAAMACDxYuSABAARoy4yyAAAAEHBhc3AAAAABAAAAAQAAABRidHJ0AAAE4gAAJxAAAAsoAAAAGHN0dHMAAAAAAAAAAQAAAAIAAEAAAAAAFHN0c3MAAAAAAAAAAQAAAAEAAAAcc3RzYwAAAAAAAAABAAAAAQAAAAIAAAABAAAAHHN0c3oAAAAAAAAAAAAAAAIAAALAAAAACgAAABRzdGNvAAAAAAAAAAEAAANZAAAAYXVkdGEAAABZbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAbWRpcmFwcGwAAAAAAAAAAAAAAAAsaWxzdAAAACSpdG9vAAAAHGRhdGEAAAABAAAAAExhdmY2My4xLjEwMgAAAAhmcmVlAAAC0m1kYXQAAAKjBgX//5/cRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY1IC0gSC4yNjQvTVBFRy00IEFWQyBjb2RlYyAtIENvcHlsZWZ0IDIwMDMtMjAyNSAtIGh0dHA6Ly93d3cudmlkZW9sYW4ub3JnL3gyNjQuaHRtbCAtIG9wdGlvbnM6IGNhYmFjPTAgcmVmPTMgZGVibG9jaz0xOjA6MCBhbmFseXNlPTB4MToweDExMSBtZT1oZXggc3VibWU9NyBwc3k9MSBwc3lfcmQ9MS4wMDowLjAwIG1peGVkX3JlZj0xIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MSA4eDhkY3Q9MCBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0tMiB0aHJlYWRzPTEgbG9va2FoZWFkX3RocmVhZHM9MSBzbGljZWRfdGhyZWFkcz0wIG5yPTAgZGVjaW1hdGU9MSBpbnRlcmxhY2VkPTAgYmx1cmF5X2NvbXBhdD0wIGNvbnN0cmFpbmVkX2ludHJhPTAgYmZyYW1lcz0wIHdlaWdodHA9MCBrZXlpbnQ9MjUwIGtleWludF9taW49MSBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmNfbG9va2FoZWFkPTQwIHJjPWFiciBtYnRyZWU9MSBiaXRyYXRlPTYgcmF0ZXRvbD0xLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IHZidl9tYXhyYXRlPTEwIHZidl9idWZzaXplPTEwIG5hbF9ocmQ9bm9uZSBmaWxsZXI9MCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4wMACAAAAAFWWIhAS/+GP8TFAfFAAEf3xQABH9+AAAAAZBmjgK+oA=';
+  var sentinel = null;
+  var requesting = false;
+  var reqSeq = 0;
+  var acquiredAt = 0;
+  var quickReleases = 0;
+  var reacquireTimer = null;
+  var pageLeaving = false;
+  var video = null;
+  var videoWanted = false;   // 구형 브라우저에서 사용자 제스처로 한 번 켜면, 보일 때마다 재생 시도
+
+  function isVisible(){
+    try {
+      if (typeof document.visibilityState === 'string') return document.visibilityState === 'visible';
+      return !document.hidden;
+    } catch (e) { return true; }
+  }
+  function noteError(err){
+    try {
+      var msg = (err && err.name) ? (err.name + (err.message ? ': ' + err.message : '')) : String(err);
+      W.lastError = msg.slice(0, 200);
+    } catch (e) {}
+  }
+  function releaseQuietly(s){
+    try {
+      var p = s.release();
+      if (p && typeof p.catch === 'function') p.catch(function(){});
+    } catch (e) {}
+  }
+  function addDocListener(type, fn){
+    try { if (document.addEventListener) document.addEventListener(type, fn, {capture: true, passive: true}); } catch (e) {}
+  }
+  function addWinListener(type, fn){
+    try { if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener(type, fn); } catch (e) {}
+  }
+
+  function releaseNow(){
+    reqSeq += 1;              // 대기 중인 요청이 뒤늦게 성공하면 그 자리에서 해제하도록 무효화
+    requesting = false;
+    if (reacquireTimer) { try { clearTimeout(reacquireTimer); } catch (e) {} reacquireTimer = null; }
+    var s = sentinel;
+    sentinel = null;
+    if (s) releaseQuietly(s);
+    if (video) { try { video.pause(); } catch (e) {} }
+    W.active = false;
+    W.method = 'none';
+  }
+
+  function scheduleAcquire(delay){
+    if (reacquireTimer) return;
+    try {
+      reacquireTimer = setTimeout(function(){ reacquireTimer = null; acquire(); }, delay);
+    } catch (e) { reacquireTimer = null; }
+  }
+
+  function onSentinelRelease(s){
+    if (sentinel !== s) return;   // 우리가 직접 해제한 경우(이미 sentinel = null)
+    sentinel = null;
+    W.active = false;
+    W.method = 'none';
+    if (!isVisible() || pageLeaving) return;
+    var now = Date.now();
+    if (now - acquiredAt < 1500) quickReleases += 1; else quickReleases = 0;
+    if (quickReleases >= 5) return;  // 화면이 보이는데도 연달아 풀리면 재요청을 멈춘다
+    scheduleAcquire(400 + quickReleases * 400);
+  }
+
+  function acquire(){
+    if (!W.supported || !isVisible() || pageLeaving) return;
+    if (sentinel || requesting) return;
+    requesting = true;
+    var mySeq = ++reqSeq;
+    var guard = null;
+    try { guard = setTimeout(function(){ if (mySeq === reqSeq) requesting = false; }, 5000); } catch (e) {}
+    var p;
+    try { p = navigator.wakeLock.request('screen'); }
+    catch (err) { requesting = false; if (guard) { try { clearTimeout(guard); } catch (e) {} } noteError(err); return; }
+    if (!p || typeof p.then !== 'function') { requesting = false; if (guard) { try { clearTimeout(guard); } catch (e) {} } return; }
+    p.then(function(s){
+      if (guard) { try { clearTimeout(guard); } catch (e) {} }
+      if (mySeq !== reqSeq) { releaseQuietly(s); return; }
+      requesting = false;
+      if (!isVisible() || pageLeaving || sentinel) { releaseQuietly(s); return; }
+      sentinel = s;
+      acquiredAt = Date.now();
+      W.active = true;
+      W.method = 'wakeLock';
+      W.lastError = null;
+      try { s.addEventListener('release', function(){ onSentinelRelease(s); }); } catch (e) {}
+    }, function(err){
+      if (guard) { try { clearTimeout(guard); } catch (e) {} }
+      if (mySeq === reqSeq) { requesting = false; noteError(err); }
+    });
+  }
+
+  /* --- 구형 브라우저 대체: API 없음 + 사용자 제스처가 있을 때만 --- */
+  function ensureVideo(){
+    if (video) return video;
+    try {
+      if (typeof document.createElement !== 'function' || !document.body) return null;
+      var v = document.createElement('video');
+      v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+      v.setAttribute('muted', ''); v.setAttribute('aria-hidden', 'true'); v.setAttribute('tabindex', '-1');
+      v.setAttribute('disablepictureinpicture', '');
+      v.muted = true; v.defaultMuted = true; v.loop = true; v.controls = false; v.autoplay = false;
+      v.preload = 'auto';
+      try { v.disablePictureInPicture = true; } catch (e) {}
+      v.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.001;pointer-events:none;z-index:-1;';
+      v.src = VIDEO_FALLBACK_SRC;
+      document.body.appendChild(v);
+      video = v;
+    } catch (e) { noteError(e); video = null; }
+    return video;
+  }
+  function startVideoFallback(){
+    if (W.supported || !isVisible() || pageLeaving) return;
+    var v = ensureVideo();
+    if (!v) return;
+    try {
+      var p = v.play();
+      if (p && typeof p.then === 'function') {
+        p.then(function(){ if (!W.supported) { W.active = true; W.method = 'video'; } }, function(err){ noteError(err); });
+      } else if (!v.paused) { W.active = true; W.method = 'video'; }
+    } catch (e) { noteError(e); }
+  }
+
+  function onGesture(){
+    if (!isVisible() || pageLeaving) return;
+    if (W.supported) {
+      quickReleases = 0;
+      if (!sentinel) acquire();
+    } else {
+      videoWanted = true;
+      if (!W.active) startVideoFallback();
+    }
+  }
+
+  function onVisibility(){
+    if (isVisible()) {
+      pageLeaving = false;
+      if (W.supported) acquire(); else if (videoWanted) startVideoFallback();
+    } else {
+      releaseNow();
+    }
+  }
+  function onPageShow(){
+    pageLeaving = false;
+    if (isVisible()) {
+      if (W.supported) acquire(); else if (videoWanted) startVideoFallback();
+    }
+  }
+  function onPageHide(){
+    pageLeaving = true;
+    releaseNow();
+  }
+  function onBeforeUnload(){
+    releaseNow();
+  }
+  function onFocus(){
+    pageLeaving = false;
+    if (isVisible() && W.supported) acquire();
+  }
+
+  addDocListener('visibilitychange', onVisibility);
+  addDocListener('pointerdown', onGesture);
+  addDocListener('touchstart', onGesture);
+  addDocListener('click', onGesture);
+  addWinListener('focus', onFocus);
+  addWinListener('pageshow', onPageShow);
+  addWinListener('pagehide', onPageHide);
+  addWinListener('beforeunload', onBeforeUnload);
+
+  if (isVisible() && W.supported) acquire();
+})();
 </script>
 </body>
 </html>
